@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.5"
+    PostgrestVersion: "14.15"
   }
   public: {
     Tables: {
@@ -23,6 +23,7 @@ export type Database = {
           question_number: number | null
           stem: string | null
         }
+        ComputedFields: never
         Insert: {
           backed_up_at?: string | null
           explanation?: string | null
@@ -48,6 +49,7 @@ export type Database = {
           role: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           created_by?: string | null
@@ -72,6 +74,7 @@ export type Database = {
           status: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -99,6 +102,7 @@ export type Database = {
           eco_version_id: string | null
           id: string
           media: Json | null
+          org_id: string | null
           primary_domain_id: string | null
           reviewed_by: string | null
           scenario_text: string
@@ -106,12 +110,14 @@ export type Database = {
           title: string
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           created_by?: string | null
           eco_version_id?: string | null
           id?: string
           media?: Json | null
+          org_id?: string | null
           primary_domain_id?: string | null
           reviewed_by?: string | null
           scenario_text: string
@@ -125,6 +131,7 @@ export type Database = {
           eco_version_id?: string | null
           id?: string
           media?: Json | null
+          org_id?: string | null
           primary_domain_id?: string | null
           reviewed_by?: string | null
           scenario_text?: string
@@ -141,6 +148,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "case_clusters_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "case_clusters_primary_domain_id_fkey"
             columns: ["primary_domain_id"]
             isOneToOne: false
@@ -154,6 +168,7 @@ export type Database = {
           course_unit_id: string
           task_id: string
         }
+        ComputedFields: never
         Insert: {
           course_unit_id: string
           task_id: string
@@ -196,6 +211,7 @@ export type Database = {
           title: string
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           description?: string | null
@@ -227,6 +243,7 @@ export type Database = {
           threshold_pct: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           diploma_type?: string
           exam_id: string
@@ -266,6 +283,7 @@ export type Database = {
           sort_order: number
           weight_pct: number
         }
+        ComputedFields: never
         Insert: {
           code: string
           eco_version_id?: string | null
@@ -299,6 +317,7 @@ export type Database = {
           sort_order: number
           task_id: string | null
         }
+        ComputedFields: never
         Insert: {
           description: string
           id?: string
@@ -336,6 +355,7 @@ export type Database = {
           task_number: number
           title: string
         }
+        ComputedFields: never
         Insert: {
           domain_id?: string | null
           id?: string
@@ -368,6 +388,7 @@ export type Database = {
           is_active: boolean | null
           label: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           effective_date: string
@@ -402,6 +423,7 @@ export type Database = {
           time_spent_seconds: number | null
           user_answer: Json | null
         }
+        ComputedFields: never
         Insert: {
           answered_at?: string | null
           cluster_id?: string | null
@@ -478,6 +500,7 @@ export type Database = {
           time_limit_seconds: number
           total_questions: number
         }
+        ComputedFields: never
         Insert: {
           exam_id?: string | null
           finished_at?: string | null
@@ -529,6 +552,7 @@ export type Database = {
           total_questions: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           break_extension_seconds?: number
           breaks_used?: number
@@ -594,11 +618,13 @@ export type Database = {
           focus_tags: string[] | null
           format: Database["public"]["Enums"]["item_format"]
           id: string
+          org_id: string | null
           requested_by: string | null
           started_at: string | null
           status: string
           task_ids: string[]
         }
+        ComputedFields: never
         Insert: {
           approach?: Database["public"]["Enums"]["approach_type"] | null
           completed_at?: string | null
@@ -613,6 +639,7 @@ export type Database = {
           focus_tags?: string[] | null
           format?: Database["public"]["Enums"]["item_format"]
           id?: string
+          org_id?: string | null
           requested_by?: string | null
           started_at?: string | null
           status?: string
@@ -632,6 +659,7 @@ export type Database = {
           focus_tags?: string[] | null
           format?: Database["public"]["Enums"]["item_format"]
           id?: string
+          org_id?: string | null
           requested_by?: string | null
           started_at?: string | null
           status?: string
@@ -645,6 +673,13 @@ export type Database = {
             referencedRelation: "llm_connectors"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "generation_jobs_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
         ]
       }
       glossary_terms: {
@@ -655,6 +690,7 @@ export type Database = {
           id: string
           term: string
         }
+        ComputedFields: never
         Insert: {
           category: string
           created_at?: string
@@ -678,6 +714,7 @@ export type Database = {
           free_full_sim_used: boolean
           free_half_sim_used: boolean
           id: string
+          org_id: string | null
           plan_id: string | null
           starts_at: string | null
           status: string | null
@@ -685,12 +722,14 @@ export type Database = {
           stripe_subscription_id: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           expires_at: string
           free_full_sim_used?: boolean
           free_half_sim_used?: boolean
           id?: string
+          org_id?: string | null
           plan_id?: string | null
           starts_at?: string | null
           status?: string | null
@@ -704,6 +743,7 @@ export type Database = {
           free_full_sim_used?: boolean
           free_half_sim_used?: boolean
           id?: string
+          org_id?: string | null
           plan_id?: string | null
           starts_at?: string | null
           status?: string | null
@@ -712,6 +752,13 @@ export type Database = {
           user_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "licenses_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "licenses_plan_id_fkey"
             columns: ["plan_id"]
@@ -728,18 +775,21 @@ export type Database = {
           created_by: string | null
           id: string
           is_active: boolean | null
+          is_auditor: boolean
           is_default: boolean
           model_id: string
           name: string
           provider: string
           secret_id: string
         }
+        ComputedFields: never
         Insert: {
           api_base_url?: string | null
           created_at?: string | null
           created_by?: string | null
           id?: string
           is_active?: boolean | null
+          is_auditor?: boolean
           is_default?: boolean
           model_id: string
           name: string
@@ -752,6 +802,7 @@ export type Database = {
           created_by?: string | null
           id?: string
           is_active?: boolean | null
+          is_auditor?: boolean
           is_default?: boolean
           model_id?: string
           name?: string
@@ -767,6 +818,7 @@ export type Database = {
           id: string
           source: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           event_type: string
@@ -793,6 +845,7 @@ export type Database = {
           synced_to_substack_at: string | null
           unsubscribed_at: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -830,6 +883,7 @@ export type Database = {
           stripe_payment_intent_id: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           currency?: string
           id?: string
@@ -871,6 +925,79 @@ export type Database = {
           },
         ]
       }
+      org_members: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          org_id: string
+          role: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          org_id: string
+          role: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          org_id?: string
+          role?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "org_members_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      organizations: {
+        Row: {
+          branding: NonNullable<Json>
+          created_at: string
+          id: string
+          monthly_generation_quota: number
+          name: string
+          quality_tier: string
+          seats_limit: number
+          slug: string
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          branding?: NonNullable<Json>
+          created_at?: string
+          id?: string
+          monthly_generation_quota?: number
+          name: string
+          quality_tier?: string
+          seats_limit?: number
+          slug: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          branding?: NonNullable<Json>
+          created_at?: string
+          id?: string
+          monthly_generation_quota?: number
+          name?: string
+          quality_tier?: string
+          seats_limit?: number
+          slug?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       partner_contact_submissions: {
         Row: {
           created_at: string
@@ -880,6 +1007,7 @@ export type Database = {
           ip_address: string
           nombre: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -912,6 +1040,7 @@ export type Database = {
           price_cents: number
           stripe_price_id: string | null
         }
+        ComputedFields: never
         Insert: {
           code: Database["public"]["Enums"]["plan_code"]
           currency?: string | null
@@ -944,6 +1073,7 @@ export type Database = {
         Row: {
           format: string
           id: string
+          org_id: string | null
           question_id: string | null
           question_number: number
           reason: string
@@ -952,9 +1082,11 @@ export type Database = {
           stem_snapshot: string
           task_id: string
         }
+        ComputedFields: never
         Insert: {
           format: string
           id?: string
+          org_id?: string | null
           question_id?: string | null
           question_number: number
           reason: string
@@ -966,6 +1098,7 @@ export type Database = {
         Update: {
           format?: string
           id?: string
+          org_id?: string | null
           question_id?: string | null
           question_number?: number
           reason?: string
@@ -975,6 +1108,13 @@ export type Database = {
           task_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "question_rejections_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "question_rejections_question_id_fkey"
             columns: ["question_id"]
@@ -1015,6 +1155,7 @@ export type Database = {
           status: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           comment: string
           created_at?: string
@@ -1067,6 +1208,7 @@ export type Database = {
           tag_type_label: string
           target_pct: number | null
         }
+        ComputedFields: never
         Insert: {
           code: string
           exclusive: boolean
@@ -1092,6 +1234,7 @@ export type Database = {
           question_id: string
           tag_code: string
         }
+        ComputedFields: never
         Insert: {
           question_id: string
           tag_code: string
@@ -1128,7 +1271,7 @@ export type Database = {
         Row: {
           approach: Database["public"]["Enums"]["approach_type"]
           cluster_id: string | null
-          correct_answer: Json
+          correct_answer: NonNullable<Json>
           correction_at: string | null
           correction_count: number
           correction_notes: string | null
@@ -1144,7 +1287,8 @@ export type Database = {
           generation_job_id: string | null
           id: string
           item_type: Database["public"]["Enums"]["item_type"]
-          options: Json
+          options: NonNullable<Json>
+          org_id: string | null
           performance_domain:
             | Database["public"]["Enums"]["performance_domain_type"]
             | null
@@ -1152,6 +1296,9 @@ export type Database = {
           process_group:
             | Database["public"]["Enums"]["process_group_type"]
             | null
+          quality_checked_at: string | null
+          quality_report: Json | null
+          quality_status: string
           question_number: number
           reviewed_at: string | null
           reviewed_by: string | null
@@ -1162,10 +1309,11 @@ export type Database = {
           times_correct: number | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           approach: Database["public"]["Enums"]["approach_type"]
           cluster_id?: string | null
-          correct_answer: Json
+          correct_answer: NonNullable<Json>
           correction_at?: string | null
           correction_count?: number
           correction_notes?: string | null
@@ -1181,7 +1329,8 @@ export type Database = {
           generation_job_id?: string | null
           id?: string
           item_type?: Database["public"]["Enums"]["item_type"]
-          options: Json
+          options: NonNullable<Json>
+          org_id?: string | null
           performance_domain?:
             | Database["public"]["Enums"]["performance_domain_type"]
             | null
@@ -1189,6 +1338,9 @@ export type Database = {
           process_group?:
             | Database["public"]["Enums"]["process_group_type"]
             | null
+          quality_checked_at?: string | null
+          quality_report?: Json | null
+          quality_status?: string
           question_number?: number
           reviewed_at?: string | null
           reviewed_by?: string | null
@@ -1202,7 +1354,7 @@ export type Database = {
         Update: {
           approach?: Database["public"]["Enums"]["approach_type"]
           cluster_id?: string | null
-          correct_answer?: Json
+          correct_answer?: NonNullable<Json>
           correction_at?: string | null
           correction_count?: number
           correction_notes?: string | null
@@ -1218,7 +1370,8 @@ export type Database = {
           generation_job_id?: string | null
           id?: string
           item_type?: Database["public"]["Enums"]["item_type"]
-          options?: Json
+          options?: NonNullable<Json>
+          org_id?: string | null
           performance_domain?:
             | Database["public"]["Enums"]["performance_domain_type"]
             | null
@@ -1226,6 +1379,9 @@ export type Database = {
           process_group?:
             | Database["public"]["Enums"]["process_group_type"]
             | null
+          quality_checked_at?: string | null
+          quality_report?: Json | null
+          quality_status?: string
           question_number?: number
           reviewed_at?: string | null
           reviewed_by?: string | null
@@ -1259,6 +1415,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "questions_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "questions_task_id_fkey"
             columns: ["task_id"]
             isOneToOne: false
@@ -1284,6 +1447,7 @@ export type Database = {
           task_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           completed_at?: string
           exam_id?: string | null
@@ -1335,6 +1499,7 @@ export type Database = {
           reason: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           detail?: Json | null
@@ -1366,6 +1531,7 @@ export type Database = {
           status: string
           training_interest: string
         }
+        ComputedFields: never
         Insert: {
           company?: string | null
           created_at?: string
@@ -1399,6 +1565,7 @@ export type Database = {
           occurrences: number | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           error_type: Database["public"]["Enums"]["error_type_enum"]
           last_seen_at?: string | null
@@ -1422,11 +1589,12 @@ export type Database = {
           task_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           attempts?: number | null
           correct?: number | null
           last_attempt_at?: string | null
-          mastery_pct?: number | null
+          mastery_pct?: never
           task_id: string
           user_id: string
         }
@@ -1434,7 +1602,7 @@ export type Database = {
           attempts?: number | null
           correct?: number | null
           last_attempt_at?: string | null
-          mastery_pct?: number | null
+          mastery_pct?: never
           task_id?: string
           user_id?: string
         }
@@ -1466,6 +1634,7 @@ export type Database = {
           status: string | null
           total_exams: number | null
         }
+        ComputedFields: never
         Relationships: []
       }
       v_question_stats: {
@@ -1493,8 +1662,11 @@ export type Database = {
           latest_rejection_reason: string | null
           open_reports_count: number | null
           options: Json | null
+          org_id: string | null
           performance_domain: string | null
           process_group: string | null
+          quality_report: Json | null
+          quality_status: string | null
           question_id: string | null
           question_number: number | null
           status: string | null
@@ -1507,6 +1679,7 @@ export type Database = {
           times_correct: number | null
           times_used_in_exams: number | null
         }
+        ComputedFields: never
         Relationships: []
       }
       v_questions_public: {
@@ -1533,6 +1706,7 @@ export type Database = {
           task_number: number | null
           task_title: string | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "questions_cluster_id_fkey"
@@ -1572,12 +1746,13 @@ export type Database = {
           task_number: number | null
           task_title: string | null
         }
+        ComputedFields: never
         Relationships: []
       }
     }
     Functions: {
       admin_exam_stats: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           avg_score_pct: number
           mode: string
@@ -1586,7 +1761,7 @@ export type Database = {
         }[]
       }
       admin_list_users: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           current_expires_at: string
           current_plan_code: string
@@ -1627,9 +1802,9 @@ export type Database = {
           signups: number
         }[]
       }
-      expire_licenses: { Args: never; Returns: undefined }
+      expire_licenses: { Args: Record<PropertyKey, never>; Returns: undefined }
       get_question_stats: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           approach: string
           cluster_id: string
@@ -1654,8 +1829,11 @@ export type Database = {
           latest_rejection_reason: string
           open_reports_count: number
           options: Json
+          org_id: string
           performance_domain: string
           process_group: string
+          quality_report: Json
+          quality_status: string
           question_id: string
           question_number: number
           status: string
@@ -1682,6 +1860,24 @@ export type Database = {
         }[]
       }
       is_admin: { Args: { p_user_id: string }; Returns: boolean }
+      is_org_admin: {
+        Args: { p_org: string; p_user: string }
+        Returns: boolean
+      }
+      is_org_member: {
+        Args: { p_org: string; p_user: string }
+        Returns: boolean
+      }
+      is_org_staff: {
+        Args: { p_org: string; p_user: string }
+        Returns: boolean
+      }
+      org_generation_used: {
+        Args: { p_month?: string; p_org: string }
+        Returns: number
+      }
+      org_quota_remaining: { Args: { p_org: string }; Returns: number }
+      org_role: { Args: { p_org: string; p_user: string }; Returns: string }
       record_error_type: {
         Args: {
           p_error_type: Database["public"]["Enums"]["error_type_enum"]
@@ -1694,7 +1890,7 @@ export type Database = {
         Returns: undefined
       }
       validate_bank_readiness: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           published_count: number
           task_id: string
@@ -1705,7 +1901,10 @@ export type Database = {
         Args: { p_name: string; p_secret_value: string }
         Returns: string
       }
-      vault_read_resend_api_key: { Args: never; Returns: string }
+      vault_read_resend_api_key: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       vault_read_secret_for_connector: {
         Args: { p_secret_id: string }
         Returns: string
