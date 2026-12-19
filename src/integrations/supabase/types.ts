@@ -163,6 +163,28 @@ export type Database = {
           },
         ]
       }
+      case_clusters_backup_20261219: {
+        Row: {
+          backed_up_at: string | null
+          id: string | null
+          scenario_text: string | null
+          status: Database["public"]["Enums"]["item_status"] | null
+        }
+        ComputedFields: never
+        Insert: {
+          backed_up_at?: string | null
+          id?: string | null
+          scenario_text?: string | null
+          status?: Database["public"]["Enums"]["item_status"] | null
+        }
+        Update: {
+          backed_up_at?: string | null
+          id?: string | null
+          scenario_text?: string | null
+          status?: Database["public"]["Enums"]["item_status"] | null
+        }
+        Relationships: []
+      }
       course_unit_tasks: {
         Row: {
           course_unit_id: string
@@ -961,8 +983,10 @@ export type Database = {
       organizations: {
         Row: {
           branding: NonNullable<Json>
+          contact_email: string | null
           created_at: string
           id: string
+          license_expires_at: string
           monthly_generation_quota: number
           name: string
           quality_tier: string
@@ -974,8 +998,10 @@ export type Database = {
         ComputedFields: never
         Insert: {
           branding?: NonNullable<Json>
+          contact_email?: string | null
           created_at?: string
           id?: string
+          license_expires_at?: string
           monthly_generation_quota?: number
           name: string
           quality_tier?: string
@@ -986,8 +1012,10 @@ export type Database = {
         }
         Update: {
           branding?: NonNullable<Json>
+          contact_email?: string | null
           created_at?: string
           id?: string
+          license_expires_at?: string
           monthly_generation_quota?: number
           name?: string
           quality_tier?: string
@@ -1437,6 +1465,49 @@ export type Database = {
           },
         ]
       }
+      questions_backup_20261219: {
+        Row: {
+          backed_up_at: string | null
+          correct_answer: Json | null
+          correction_count: number | null
+          correction_notes: string | null
+          correction_status: string | null
+          explanation: string | null
+          id: string | null
+          options: Json | null
+          question_number: number | null
+          status: Database["public"]["Enums"]["item_status"] | null
+          stem: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          backed_up_at?: string | null
+          correct_answer?: Json | null
+          correction_count?: number | null
+          correction_notes?: string | null
+          correction_status?: string | null
+          explanation?: string | null
+          id?: string | null
+          options?: Json | null
+          question_number?: number | null
+          status?: Database["public"]["Enums"]["item_status"] | null
+          stem?: string | null
+        }
+        Update: {
+          backed_up_at?: string | null
+          correct_answer?: Json | null
+          correction_count?: number | null
+          correction_notes?: string | null
+          correction_status?: string | null
+          explanation?: string | null
+          id?: string | null
+          options?: Json | null
+          question_number?: number | null
+          status?: Database["public"]["Enums"]["item_status"] | null
+          stem?: string | null
+        }
+        Relationships: []
+      }
       recommended_task_completions: {
         Row: {
           completed_at: string
@@ -1802,7 +1873,13 @@ export type Database = {
           signups: number
         }[]
       }
+      bank_review_queue: { Args: { p_secret: string }; Returns: Json }
+      bank_review_secret_matches: {
+        Args: { p_secret: string }
+        Returns: boolean
+      }
       expire_licenses: { Args: Record<PropertyKey, never>; Returns: undefined }
+      find_user_id_by_email: { Args: { p_email: string }; Returns: string }
       get_question_stats: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -1878,6 +1955,7 @@ export type Database = {
       }
       org_quota_remaining: { Args: { p_org: string }; Returns: number }
       org_role: { Args: { p_org: string; p_user: string }; Returns: string }
+      org_seats_used: { Args: { p_org: string }; Returns: number }
       record_error_type: {
         Args: {
           p_error_type: Database["public"]["Enums"]["error_type_enum"]
@@ -1947,7 +2025,7 @@ export type Database = {
         | "recursos"
         | "riesgos"
         | "interesados"
-      plan_code: "basica_3m" | "premium_6m" | "free" | "premium_1m"
+      plan_code: "basica_3m" | "premium_6m" | "free" | "premium_1m" | "escuela"
       process_group_type:
         | "initiation"
         | "planning"
@@ -2121,7 +2199,7 @@ export const Constants = {
         "riesgos",
         "interesados",
       ],
-      plan_code: ["basica_3m", "premium_6m", "free", "premium_1m"],
+      plan_code: ["basica_3m", "premium_6m", "free", "premium_1m", "escuela"],
       process_group_type: [
         "initiation",
         "planning",
