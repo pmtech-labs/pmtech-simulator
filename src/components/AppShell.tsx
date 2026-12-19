@@ -4,6 +4,7 @@ import {
   BookMarked,
   BookOpen,
   Dumbbell,
+  GraduationCap,
 
   History,
   LayoutDashboard,
@@ -19,6 +20,7 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from "
 
 import { BrandHorizontal } from "@/components/BrandLogo";
 import { useCurrentUser } from "@/hooks/useCandidateData";
+import { useSchoolMemberships } from "@/hooks/useSchoolMemberships";
 import { signOutCandidate } from "@/services/authService";
 import { clearExamProgress, describeProgress, loadExamProgress } from "@/lib/examResume";
 import { FULL_SIM_SECTIONS_NOTE } from "@/lib/examCopy";
@@ -45,6 +47,9 @@ const NAV = [
   { to: "/progreso", label: "Mi progreso", icon: BarChart3 },
   { to: "/glosario", label: "Glosario PMP®", icon: BookMarked },
 ] as const;
+
+/** Solo para administradores y revisores de una escuela. */
+const SCHOOL_NAV_ITEM = { to: "/escuela", label: "Panel de escuela", icon: GraduationCap } as const;
 
 /** Enlaces de soporte/cuenta: van al pie del sidebar, separados del estudio diario. */
 const SECONDARY_NAV = [
@@ -119,6 +124,7 @@ function SidebarInner({
   onResume?: () => void;
 }) {
   const { data: user } = useCurrentUser();
+  const { isStaff } = useSchoolMemberships();
   return (
     <div className="flex h-full flex-col gap-6 bg-sidebar p-4">
       <div className="flex items-center px-1">
@@ -126,7 +132,11 @@ function SidebarInner({
       </div>
 
 
-      <NavLinks onNavigate={onNavigate} onExamClick={onExamClick} />
+      <NavLinks
+        onNavigate={onNavigate}
+        onExamClick={onExamClick}
+        items={isStaff ? [...NAV, SCHOOL_NAV_ITEM] : NAV}
+      />
 
       {resume && (
         <button
@@ -182,6 +192,7 @@ export function AppShell({
   const [inProgress, setInProgress] = useState<ReturnType<typeof describeProgress> | null>(null);
   const [saved, setSaved] = useState<ReturnType<typeof describeProgress> | null>(null);
   const { data: user } = useCurrentUser();
+  const { isStaff } = useSchoolMemberships();
   const navigate = useNavigate();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
 
@@ -285,6 +296,16 @@ export function AppShell({
                   </Button>
                 )}
                 {actions}
+
+                {isStaff && (
+                  <Link
+                    to="/escuela"
+                    className="hidden items-center gap-1.5 rounded-lg border border-border px-2.5 py-1.5 text-xs font-semibold text-foreground hover:bg-secondary md:inline-flex"
+                  >
+                    <GraduationCap className="h-3.5 w-3.5" />
+                    Panel de escuela
+                  </Link>
+                )}
 
                 <div className="hidden items-center gap-2 rounded-full border border-border bg-warning-soft px-3 py-1 md:flex">
                   <ShieldCheck className="h-3.5 w-3.5 text-accent-foreground" />

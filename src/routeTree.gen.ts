@@ -17,6 +17,7 @@ import { Route as CertificacionPmpRouteImport } from './routes/certificacion-pmp
 import { Route as CheckoutRouteImport } from './routes/checkout'
 import { Route as CursoPmpOnlineRouteImport } from './routes/curso-pmp-online'
 import { Route as DashboardRouteImport } from './routes/dashboard'
+import { Route as EscuelaRouteImport } from './routes/escuela'
 import { Route as ExamenRouteImport } from './routes/examen'
 import { Route as ExamenPmpRouteImport } from './routes/examen-pmp'
 import { Route as FaqRouteImport } from './routes/faq'
@@ -51,6 +52,10 @@ import { Route as AdminMetricasRouteImport } from './routes/admin.metricas'
 import { Route as AdminRechazadasRouteImport } from './routes/admin.rechazadas'
 import { Route as AdminReviewRouteImport } from './routes/admin.review'
 import { Route as AdminUsuariosRouteImport } from './routes/admin.usuarios'
+import { Route as EscuelaIndexRouteImport } from './routes/escuela.index'
+import { Route as EscuelaAlumnosRouteImport } from './routes/escuela.alumnos'
+import { Route as EscuelaGenerarRouteImport } from './routes/escuela.generar'
+import { Route as EscuelaRevisionRouteImport } from './routes/escuela.revision'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -90,6 +95,11 @@ const CursoPmpOnlineRoute = CursoPmpOnlineRouteImport.update({
 const DashboardRoute = DashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EscuelaRoute = EscuelaRouteImport.update({
+  id: '/escuela',
+  path: '/escuela',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ExamenRoute = ExamenRouteImport.update({
@@ -264,6 +274,26 @@ const AdminUsuariosRoute = AdminUsuariosRouteImport.update({
   path: '/usuarios',
   getParentRoute: () => AdminRoute,
 } as any)
+const EscuelaIndexRoute = EscuelaIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => EscuelaRoute,
+} as any)
+const EscuelaAlumnosRoute = EscuelaAlumnosRouteImport.update({
+  id: '/alumnos',
+  path: '/alumnos',
+  getParentRoute: () => EscuelaRoute,
+} as any)
+const EscuelaGenerarRoute = EscuelaGenerarRouteImport.update({
+  id: '/generar',
+  path: '/generar',
+  getParentRoute: () => EscuelaRoute,
+} as any)
+const EscuelaRevisionRoute = EscuelaRevisionRouteImport.update({
+  id: '/revision',
+  path: '/revision',
+  getParentRoute: () => EscuelaRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -274,6 +304,7 @@ export interface FileRoutesByFullPath {
   '/checkout': typeof CheckoutRoute
   '/curso-pmp-online': typeof CursoPmpOnlineRoute
   '/dashboard': typeof DashboardRoute
+  '/escuela': typeof EscuelaRouteWithChildren
   '/examen': typeof ExamenRoute
   '/examen-pmp': typeof ExamenPmpRoute
   '/faq': typeof FaqRoute
@@ -307,7 +338,11 @@ export interface FileRoutesByFullPath {
   '/admin/rechazadas': typeof AdminRechazadasRoute
   '/admin/review': typeof AdminReviewRoute
   '/admin/usuarios': typeof AdminUsuariosRoute
+  '/escuela/alumnos': typeof EscuelaAlumnosRoute
+  '/escuela/generar': typeof EscuelaGenerarRoute
+  '/escuela/revision': typeof EscuelaRevisionRoute
   '/admin/': typeof AdminIndexRoute
+  '/escuela/': typeof EscuelaIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -350,7 +385,11 @@ export interface FileRoutesByTo {
   '/admin/rechazadas': typeof AdminRechazadasRoute
   '/admin/review': typeof AdminReviewRoute
   '/admin/usuarios': typeof AdminUsuariosRoute
+  '/escuela/alumnos': typeof EscuelaAlumnosRoute
+  '/escuela/generar': typeof EscuelaGenerarRoute
+  '/escuela/revision': typeof EscuelaRevisionRoute
   '/admin': typeof AdminIndexRoute
+  '/escuela': typeof EscuelaIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -362,6 +401,7 @@ export interface FileRoutesById {
   '/checkout': typeof CheckoutRoute
   '/curso-pmp-online': typeof CursoPmpOnlineRoute
   '/dashboard': typeof DashboardRoute
+  '/escuela': typeof EscuelaRouteWithChildren
   '/examen': typeof ExamenRoute
   '/examen-pmp': typeof ExamenPmpRoute
   '/faq': typeof FaqRoute
@@ -395,7 +435,11 @@ export interface FileRoutesById {
   '/admin/rechazadas': typeof AdminRechazadasRoute
   '/admin/review': typeof AdminReviewRoute
   '/admin/usuarios': typeof AdminUsuariosRoute
+  '/escuela/alumnos': typeof EscuelaAlumnosRoute
+  '/escuela/generar': typeof EscuelaGenerarRoute
+  '/escuela/revision': typeof EscuelaRevisionRoute
   '/admin/': typeof AdminIndexRoute
+  '/escuela/': typeof EscuelaIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -408,6 +452,7 @@ export interface FileRouteTypes {
     | '/checkout'
     | '/curso-pmp-online'
     | '/dashboard'
+    | '/escuela'
     | '/examen'
     | '/examen-pmp'
     | '/faq'
@@ -441,7 +486,11 @@ export interface FileRouteTypes {
     | '/admin/rechazadas'
     | '/admin/review'
     | '/admin/usuarios'
+    | '/escuela/alumnos'
+    | '/escuela/generar'
+    | '/escuela/revision'
     | '/admin/'
+    | '/escuela/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -484,7 +533,11 @@ export interface FileRouteTypes {
     | '/admin/rechazadas'
     | '/admin/review'
     | '/admin/usuarios'
+    | '/escuela/alumnos'
+    | '/escuela/generar'
+    | '/escuela/revision'
     | '/admin'
+    | '/escuela'
   id:
     | '__root__'
     | '/'
@@ -495,6 +548,7 @@ export interface FileRouteTypes {
     | '/checkout'
     | '/curso-pmp-online'
     | '/dashboard'
+    | '/escuela'
     | '/examen'
     | '/examen-pmp'
     | '/faq'
@@ -528,7 +582,11 @@ export interface FileRouteTypes {
     | '/admin/rechazadas'
     | '/admin/review'
     | '/admin/usuarios'
+    | '/escuela/alumnos'
+    | '/escuela/generar'
+    | '/escuela/revision'
     | '/admin/'
+    | '/escuela/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -540,6 +598,7 @@ export interface RootRouteChildren {
   CheckoutRoute: typeof CheckoutRoute
   CursoPmpOnlineRoute: typeof CursoPmpOnlineRoute
   DashboardRoute: typeof DashboardRoute
+  EscuelaRoute: typeof EscuelaRouteWithChildren
   ExamenRoute: typeof ExamenRoute
   ExamenPmpRoute: typeof ExamenPmpRoute
   FaqRoute: typeof FaqRoute
@@ -624,6 +683,13 @@ declare module '@tanstack/react-router' {
       path: '/dashboard'
       fullPath: '/dashboard'
       preLoaderRoute: typeof DashboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/escuela': {
+      id: '/escuela'
+      path: '/escuela'
+      fullPath: '/escuela'
+      preLoaderRoute: typeof EscuelaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/examen': {
@@ -864,6 +930,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminUsuariosRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/escuela/': {
+      id: '/escuela/'
+      path: '/'
+      fullPath: '/escuela/'
+      preLoaderRoute: typeof EscuelaIndexRouteImport
+      parentRoute: typeof EscuelaRoute
+    }
+    '/escuela/alumnos': {
+      id: '/escuela/alumnos'
+      path: '/alumnos'
+      fullPath: '/escuela/alumnos'
+      preLoaderRoute: typeof EscuelaAlumnosRouteImport
+      parentRoute: typeof EscuelaRoute
+    }
+    '/escuela/generar': {
+      id: '/escuela/generar'
+      path: '/generar'
+      fullPath: '/escuela/generar'
+      preLoaderRoute: typeof EscuelaGenerarRouteImport
+      parentRoute: typeof EscuelaRoute
+    }
+    '/escuela/revision': {
+      id: '/escuela/revision'
+      path: '/revision'
+      fullPath: '/escuela/revision'
+      preLoaderRoute: typeof EscuelaRevisionRouteImport
+      parentRoute: typeof EscuelaRoute
+    }
   }
 }
 
@@ -891,6 +985,23 @@ const AdminRouteChildren: AdminRouteChildren = {
 
 const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
 
+interface EscuelaRouteChildren {
+  EscuelaAlumnosRoute: typeof EscuelaAlumnosRoute
+  EscuelaGenerarRoute: typeof EscuelaGenerarRoute
+  EscuelaRevisionRoute: typeof EscuelaRevisionRoute
+  EscuelaIndexRoute: typeof EscuelaIndexRoute
+}
+
+const EscuelaRouteChildren: EscuelaRouteChildren = {
+  EscuelaAlumnosRoute: EscuelaAlumnosRoute,
+  EscuelaGenerarRoute: EscuelaGenerarRoute,
+  EscuelaRevisionRoute: EscuelaRevisionRoute,
+  EscuelaIndexRoute: EscuelaIndexRoute,
+}
+
+const EscuelaRouteWithChildren =
+  EscuelaRoute._addFileChildren(EscuelaRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRouteWithChildren,
@@ -900,6 +1011,7 @@ const rootRouteChildren: RootRouteChildren = {
   CheckoutRoute: CheckoutRoute,
   CursoPmpOnlineRoute: CursoPmpOnlineRoute,
   DashboardRoute: DashboardRoute,
+  EscuelaRoute: EscuelaRouteWithChildren,
   ExamenRoute: ExamenRoute,
   ExamenPmpRoute: ExamenPmpRoute,
   FaqRoute: FaqRoute,
