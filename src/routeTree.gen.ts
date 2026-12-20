@@ -56,6 +56,8 @@ import { Route as EscuelaIndexRouteImport } from './routes/escuela.index'
 import { Route as EscuelaAlumnosRouteImport } from './routes/escuela.alumnos'
 import { Route as EscuelaGenerarRouteImport } from './routes/escuela.generar'
 import { Route as EscuelaRevisionRouteImport } from './routes/escuela.revision'
+import { Route as AdminEscuelasIndexRouteImport } from './routes/admin.escuelas.index'
+import { Route as AdminEscuelasOrgIdRouteImport } from './routes/admin.escuelas.$orgId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -294,6 +296,16 @@ const EscuelaRevisionRoute = EscuelaRevisionRouteImport.update({
   path: '/revision',
   getParentRoute: () => EscuelaRoute,
 } as any)
+const AdminEscuelasIndexRoute = AdminEscuelasIndexRouteImport.update({
+  id: '/escuelas/',
+  path: '/escuelas/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminEscuelasOrgIdRoute = AdminEscuelasOrgIdRouteImport.update({
+  id: '/escuelas/$orgId',
+  path: '/escuelas/$orgId',
+  getParentRoute: () => AdminRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -343,6 +355,8 @@ export interface FileRoutesByFullPath {
   '/escuela/revision': typeof EscuelaRevisionRoute
   '/admin/': typeof AdminIndexRoute
   '/escuela/': typeof EscuelaIndexRoute
+  '/admin/escuelas/$orgId': typeof AdminEscuelasOrgIdRoute
+  '/admin/escuelas/': typeof AdminEscuelasIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -390,6 +404,8 @@ export interface FileRoutesByTo {
   '/escuela/revision': typeof EscuelaRevisionRoute
   '/admin': typeof AdminIndexRoute
   '/escuela': typeof EscuelaIndexRoute
+  '/admin/escuelas/$orgId': typeof AdminEscuelasOrgIdRoute
+  '/admin/escuelas': typeof AdminEscuelasIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -440,6 +456,8 @@ export interface FileRoutesById {
   '/escuela/revision': typeof EscuelaRevisionRoute
   '/admin/': typeof AdminIndexRoute
   '/escuela/': typeof EscuelaIndexRoute
+  '/admin/escuelas/$orgId': typeof AdminEscuelasOrgIdRoute
+  '/admin/escuelas/': typeof AdminEscuelasIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -491,6 +509,8 @@ export interface FileRouteTypes {
     | '/escuela/revision'
     | '/admin/'
     | '/escuela/'
+    | '/admin/escuelas/$orgId'
+    | '/admin/escuelas/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -538,6 +558,8 @@ export interface FileRouteTypes {
     | '/escuela/revision'
     | '/admin'
     | '/escuela'
+    | '/admin/escuelas/$orgId'
+    | '/admin/escuelas'
   id:
     | '__root__'
     | '/'
@@ -587,6 +609,8 @@ export interface FileRouteTypes {
     | '/escuela/revision'
     | '/admin/'
     | '/escuela/'
+    | '/admin/escuelas/$orgId'
+    | '/admin/escuelas/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -958,6 +982,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EscuelaRevisionRouteImport
       parentRoute: typeof EscuelaRoute
     }
+    '/admin/escuelas/': {
+      id: '/admin/escuelas/'
+      path: '/escuelas'
+      fullPath: '/admin/escuelas/'
+      preLoaderRoute: typeof AdminEscuelasIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/escuelas/$orgId': {
+      id: '/admin/escuelas/$orgId'
+      path: '/escuelas/$orgId'
+      fullPath: '/admin/escuelas/$orgId'
+      preLoaderRoute: typeof AdminEscuelasOrgIdRouteImport
+      parentRoute: typeof AdminRoute
+    }
   }
 }
 
@@ -970,6 +1008,8 @@ interface AdminRouteChildren {
   AdminReviewRoute: typeof AdminReviewRoute
   AdminUsuariosRoute: typeof AdminUsuariosRoute
   AdminIndexRoute: typeof AdminIndexRoute
+  AdminEscuelasOrgIdRoute: typeof AdminEscuelasOrgIdRoute
+  AdminEscuelasIndexRoute: typeof AdminEscuelasIndexRoute
 }
 
 const AdminRouteChildren: AdminRouteChildren = {
@@ -981,6 +1021,8 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminReviewRoute: AdminReviewRoute,
   AdminUsuariosRoute: AdminUsuariosRoute,
   AdminIndexRoute: AdminIndexRoute,
+  AdminEscuelasOrgIdRoute: AdminEscuelasOrgIdRoute,
+  AdminEscuelasIndexRoute: AdminEscuelasIndexRoute,
 }
 
 const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)

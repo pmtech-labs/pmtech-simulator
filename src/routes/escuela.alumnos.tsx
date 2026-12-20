@@ -140,14 +140,16 @@ function SchoolMembersPage() {
     >
       <div className="space-y-4">
         <div className="rounded-lg border border-border bg-card p-4">
-          <p className="text-xs font-medium text-muted-foreground">Plazas usadas / contratadas</p>
           {overview.isPending ? (
-            <Skeleton className="mt-2 h-7 w-24" />
+            <Skeleton className="h-5 w-72 max-w-full" />
           ) : (
-            <p className="mt-1 text-2xl font-semibold tabular-nums">
-              {seats ? `${seats.used} / ${seats.limit ?? "—"}` : "—"}
+            <p className="text-sm font-semibold">
+              Plazas usadas este año de contrato: {seats?.used ?? "—"} de {seats?.limit ?? "—"}.
             </p>
           )}
+          <p className="mt-1 text-sm text-muted-foreground">
+            Cada alta consume una plaza durante todo el año de contrato, aunque después se dé de baja al alumno.
+          </p>
         </div>
 
         {overview.isPending ? (
@@ -286,7 +288,7 @@ function SchoolMembersPage() {
           <AlertDialogHeader>
             <AlertDialogTitle>¿Dar de baja a {toRemove?.email ?? "este miembro"}?</AlertDialogTitle>
             <AlertDialogDescription>
-              Perderá el acceso a tu escuela y su plaza quedará libre. Podrás volver a añadirlo más adelante.
+              Perderá el acceso a tu escuela. Su plaza seguirá contando como usada durante el año de contrato.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

@@ -2,6 +2,7 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import {
   BarChart3,
   Boxes,
+  Building2,
   Database,
   GraduationCap,
   LayoutDashboard,
@@ -23,6 +24,7 @@ const ADMIN_NAV = [
   { to: "/admin/review", label: "Revisión del banco", icon: Database },
   { to: "/admin/rechazadas", label: "Rechazadas y retiradas", icon: ShieldAlert },
   { to: "/admin/usuarios", label: "Usuarios", icon: Users },
+  { to: "/admin/escuelas", label: "Escuelas", icon: Building2 },
   { to: "/admin/metricas", label: "Métricas", icon: BarChart3 },
 ] as const;
 

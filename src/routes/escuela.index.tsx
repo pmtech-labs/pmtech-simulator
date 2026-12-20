@@ -8,8 +8,13 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useSchool } from "@/hooks/useSchool";
 import { statusLabel } from "@/lib/questionStatus";
-import { formatDate } from "@/lib/schoolFormat";
-import { countSchoolQuestions, getSchoolOverview, schoolErrorMessage } from "@/services/schoolService";
+import { formatDayMonthYear } from "@/lib/schoolContract";
+import {
+  countSchoolQuestions,
+  getSchoolOverview,
+  getSchoolPlanName,
+  schoolErrorMessage,
+} from "@/services/schoolService";
 
 export const Route = createFileRoute("/escuela/")({
   ssr: false,
@@ -62,6 +67,15 @@ function SchoolSummaryPage() {
   const quota = overview.data?.generation_quota;
   const expires = org?.license_expires_at ?? current.organization?.license_expires_at ?? null;
   const expired = expires ? new Date(expires).getTime() < Date.now() : false;
+  const starts = org?.contract_starts_at ?? current.organization?.contract_starts_at ?? null;
+  const planCode = org?.school_plan_code ?? current.organization?.school_plan_code ?? null;
+
+  const plan = useQuery({
+    queryKey: ["school-plan-name", planCode],
+    queryFn: () => getSchoolPlanName(planCode ?? ""),
+    enabled: Boolean(planCode),
+    staleTime: 60 * 60 * 1000,
+  });
 
   return (
     <SchoolShell title={org?.name ?? "Resumen"} description="Resumen de tu escuela">
@@ -79,13 +93,25 @@ function SchoolSummaryPage() {
           </Alert>
         )}
 
-        <div className="grid gap-3 sm:grid-cols-3">
-          <StatCard
-            label="Fin de contrato"
-            value={formatDate(expires)}
-            {...(expired ? { hint: "El contrato ha vencido" } : {})}
-            loading={overview.isPending && !expires}
-          />
+        <div className="grid gap-3 sm:grid-cols-2">
+          <div className="rounded-lg border border-border bg-card p-4">
+            <p className="text-xs font-medium text-muted-foreground">Tramo contratado</p>
+            {planCode && plan.isPending ? (
+              <Skeleton className="mt-2 h-7 w-40" />
+            ) : (
+              <p className="mt-1 text-lg font-semibold">{plan.data ?? planCode ?? "—"}</p>
+            )}
+          </div>
+          <div className="rounded-lg border border-border bg-card p-4">
+            <p className="text-xs font-medium text-muted-foreground">Periodo de contrato</p>
+            <p className="mt-1 text-lg font-semibold tabular-nums">
+              {formatDayMonthYear(starts)} → {formatDayMonthYear(expires)}
+            </p>
+            {expired && <p className="mt-1 text-xs font-medium text-destructive">El contrato ha vencido</p>}
+          </div>
+        </div>
+
+        <div className="grid gap-3 sm:grid-cols-2">
           <StatCard
             label="Plazas usadas / contratadas"
             value={seats ? `${seats.used} / ${seats.limit ?? "—"}` : "—"}

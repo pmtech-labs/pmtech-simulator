@@ -114,6 +114,8 @@ export interface SchoolOrganization {
   monthly_generation_quota: number;
   license_expires_at: string;
   branding: unknown;
+  school_plan_code?: string | null;
+  contract_starts_at?: string | null;
 }
 
 export interface SchoolMembership {
@@ -138,7 +140,9 @@ export async function listMySchoolMemberships(userId: string): Promise<SchoolMem
 
   const { data: orgs } = await supabase
     .from("organizations")
-    .select("id, name, slug, seats_limit, monthly_generation_quota, license_expires_at, branding")
+    .select(
+      "id, name, slug, seats_limit, monthly_generation_quota, license_expires_at, branding, school_plan_code, contract_starts_at",
+    )
     .in(
       "id",
       staff.map((s) => s.org_id),
@@ -147,6 +151,13 @@ export async function listMySchoolMemberships(userId: string): Promise<SchoolMem
   for (const o of orgs ?? []) byId.set(o.id, o);
 
   return staff.map((s) => ({ ...s, organization: byId.get(s.org_id) ?? null }));
+}
+
+/** Nombre del tramo contratado (`school_plans`, legible por el usuario). */
+export async function getSchoolPlanName(code: string): Promise<string | null> {
+  const { data, error } = await supabase.from("school_plans").select("name").eq("code", code).maybeSingle();
+  if (error) throw new SchoolApiError(error.message, null);
+  return data?.name ?? null;
 }
 
 /* ---------------------------- Alumnos y equipo ----------------------------- */

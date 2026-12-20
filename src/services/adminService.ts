@@ -529,3 +529,200 @@ export async function getAdminMetrics(params: {
     },
   });
 }
+
+/* --------------------------------- Escuelas -------------------------------- */
+
+export interface SchoolPlan {
+  code: string;
+  name: string;
+  region: string;
+  currency: string;
+  price_per_student_cents: number;
+  students_per_year: number | null;
+  monthly_generation_quota?: number | null;
+}
+
+export interface AdminSchoolRow {
+  org_id: string;
+  name: string;
+  slug: string;
+  status: string;
+  plan_code: string | null;
+  plan_name: string | null;
+  region: string | null;
+  contract_starts_at: string | null;
+  license_expires_at: string | null;
+  days_left: number | null;
+  seats_limit: number | null;
+  seats_used: number | null;
+  monthly_generation_quota: number | null;
+  generation_used_month: number | null;
+  questions_published: number | null;
+  questions_pending_review: number | null;
+  admins: number | null;
+  reviewers: number | null;
+  last_contract_total_cents: number | null;
+  last_contract_currency: string | null;
+  last_contract_payment_status: string | null;
+}
+
+export interface AdminSchoolOrganization {
+  id: string;
+  name: string;
+  slug: string;
+  status: string;
+  contact_email?: string | null;
+  school_plan_code?: string | null;
+  contract_starts_at?: string | null;
+  license_expires_at?: string | null;
+  seats_limit?: number | null;
+  monthly_generation_quota?: number | null;
+}
+
+export interface AdminSchoolContract {
+  id: string;
+  plan_code: string | null;
+  plan_name?: string | null;
+  period_start: string | null;
+  period_end: string | null;
+  students_included: number | null;
+  price_per_student_cents: number | null;
+  total_cents: number | null;
+  currency: string | null;
+  payment_status: string;
+  invoice_ref: string | null;
+}
+
+export interface AdminSchoolMember {
+  user_id?: string;
+  email: string | null;
+  role: string;
+  last_sign_in_at?: string | null;
+  pending_invite?: boolean | null;
+}
+
+export interface AdminSchoolDetail {
+  organization: AdminSchoolOrganization | null;
+  seats_used: number;
+  contracts: AdminSchoolContract[];
+  members: AdminSchoolMember[];
+}
+
+export type SchoolPaymentStatus = "pending" | "paid";
+
+export interface CreateSchoolInput {
+  name: string;
+  slug: string;
+  admin_email: string;
+  plan_code: string;
+  months: number;
+  students?: number;
+  price_per_student_cents?: number;
+  payment_status: SchoolPaymentStatus;
+  invoice_ref?: string;
+  redirect_to: string;
+}
+
+export type SchoolAction =
+  | {
+      action: "renew";
+      plan_code?: string;
+      months?: number;
+      students?: number;
+      price_per_student_cents?: number;
+      payment_status: SchoolPaymentStatus;
+    }
+  | { action: "change_plan"; plan_code: string }
+  | { action: "mark_paid"; contract_id: string; invoice_ref?: string }
+  | { action: "void"; contract_id: string }
+  | { action: "suspend" }
+  | { action: "reactivate" }
+  | { action: "add_admin"; email: string; redirect_to: string }
+  | {
+      action: "update";
+      name?: string;
+      contact_email?: string;
+      monthly_generation_quota?: number;
+      seats_limit?: number;
+    };
+
+export interface SchoolActionResult {
+  note: string | null;
+  inviteLink: string | null;
+  existingUser: boolean;
+}
+
+function schoolRecord(value: unknown): Record<string, unknown> {
+  return value && typeof value === "object" && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : {};
+}
+
+/** Las Edge Functions devuelven `{ error: "..." }`: mostramos siempre ese mensaje. */
+function backendErrorMessage(error: unknown): string {
+  const raw = error instanceof Error ? error.message : "";
+  if (!raw) return "No se ha podido completar la operación.";
+  try {
+    const parsed = schoolRecord(JSON.parse(raw));
+    const err = parsed["error"];
+    if (typeof err === "string" && err) return err;
+    const nested = schoolRecord(err)["message"];
+    if (typeof nested === "string" && nested) return nested;
+    const msg = parsed["message"];
+    if (typeof msg === "string" && msg) return msg;
+  } catch {
+    /* no era JSON: se muestra tal cual */
+  }
+  return raw;
+}
+
+async function callSchools<T>(options: Parameters<typeof callFunction>[1]): Promise<T> {
+  try {
+    return await callFunction<T>("admin_schools", options);
+  } catch (error) {
+    throw new AdminApiError(backendErrorMessage(error));
+  }
+}
+
+function toActionResult(payload: unknown): SchoolActionResult {
+  const obj = schoolRecord(payload);
+  const admin = schoolRecord(obj["admin"]);
+  const link = admin["invite_link"] ?? obj["invite_link"];
+  const note = obj["note"];
+  return {
+    note: typeof note === "string" && note ? note : null,
+    inviteLink: typeof link === "string" && link ? link : null,
+    existingUser: (admin["existing_user"] ?? obj["existing_user"]) === true,
+  };
+}
+
+export async function listAdminSchools(): Promise<{ schools: AdminSchoolRow[]; plans: SchoolPlan[] }> {
+  const obj = schoolRecord(await callSchools<unknown>({}));
+  const schools = obj["schools"];
+  const plans = obj["plans"];
+  return {
+    schools: Array.isArray(schools) ? (schools as AdminSchoolRow[]) : [],
+    plans: Array.isArray(plans) ? (plans as SchoolPlan[]) : [],
+  };
+}
+
+export async function getAdminSchool(orgId: string): Promise<AdminSchoolDetail> {
+  const obj = schoolRecord(await callSchools<unknown>({ query: { org_id: orgId } }));
+  const org = obj["organization"];
+  const contracts = obj["contracts"];
+  const members = obj["members"];
+  return {
+    organization: org && typeof org === "object" ? (org as AdminSchoolOrganization) : null,
+    seats_used: typeof obj["seats_used"] === "number" ? obj["seats_used"] : 0,
+    contracts: Array.isArray(contracts) ? (contracts as AdminSchoolContract[]) : [],
+    members: Array.isArray(members) ? (members as AdminSchoolMember[]) : [],
+  };
+}
+
+export async function createAdminSchool(input: CreateSchoolInput): Promise<SchoolActionResult> {
+  return toActionResult(await callSchools<unknown>({ method: "POST", body: input }));
+}
+
+export async function patchAdminSchool(orgId: string, action: SchoolAction): Promise<SchoolActionResult> {
+  return toActionResult(await callSchools<unknown>({ method: "PATCH", body: { org_id: orgId, ...action } }));
+}

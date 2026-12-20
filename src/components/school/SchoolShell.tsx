@@ -9,6 +9,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { ContractBanner } from "@/components/school/ContractBanner";
 import { useSchool } from "@/hooks/useSchool";
 import { canAccessSection, type SchoolSection } from "@/lib/schoolAccess";
 import { schoolRoleLabel } from "@/lib/schoolFormat";
@@ -120,7 +121,10 @@ export function SchoolShell({
             </button>
           </div>
         </header>
-        <main className="px-4 py-5 sm:px-6">{children}</main>
+        <main className="px-4 py-5 sm:px-6">
+          <ContractBanner expiresAt={current.organization?.license_expires_at} />
+          {children}
+        </main>
       </div>
     </div>
   );
