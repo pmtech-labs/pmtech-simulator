@@ -29,13 +29,13 @@ export const Route = createFileRoute("/partners")({
       {
         name: "description",
         content:
-          "Licencias por volumen del único simulador PMP® nativo ECO 2026 / PMBOK® 8: contenido adaptativo, practicum interactivo y seguimiento del progreso de tus alumnos. Propuesta en 48 h.",
+          "Contrato anual con plazas de alumno, panel de escuela y generación de preguntas con IA. Desde 38 €/alumno.",
       },
       { property: "og:title", content: "Partners · Simulador PMP® para centros y empresas" },
       {
         property: "og:description",
         content:
-          "Mejora la tasa de aprobados de tus alumnos con el simulador PMP® nativo ECO 2026. Licencias de 6 meses con descuento por volumen desde 10 unidades.",
+          "Contrato anual con plazas de alumno, panel de escuela y generación de preguntas con IA. Desde 38 €/alumno.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -81,17 +81,17 @@ const BENEFICIOS = [
   {
     icon: Clock,
     title: "Cero carga operativa",
-    body: "Nosotros mantenemos el banco, las actualizaciones del estándar y el soporte al alumno. Tú solo repartes las licencias.",
+    body: "Nosotros mantenemos el banco común, las actualizaciones del estándar y la infraestructura. Tu equipo gestiona alumnos y preguntas desde un único panel.",
   },
   {
     icon: Users,
     title: "Alta de grupos en minutos",
-    body: "Nos pasas el listado de alumnos y activamos las licencias el mismo día, con fechas de inicio y fin que tú decides.",
+    body: "Das de alta alumnos y revisores desde tu propio panel, sin esperar a que tramitemos cada incorporación.",
   },
   {
     icon: Handshake,
     title: "Acuerdo flexible",
-    body: "Licencias de 6 meses por convocatoria, marca conjunta y facturación única para tu centro o departamento de RRHH.",
+    body: "Un único contrato anual para todas tus convocatorias, con facturación única.",
   },
 ];
 
@@ -104,12 +104,12 @@ const PASOS = [
   {
     n: "02",
     title: "Recibes propuesta en 48 h",
-    body: "Precio por licencia con descuento por volumen y una demo con acceso completo para tu equipo docente.",
+    body: "Te proponemos el tramo anual que mejor encaja con tus alumnos y una demo con acceso completo para tu equipo docente.",
   },
   {
     n: "03",
-    title: "Activamos las licencias",
-    body: "Alta de alumnos, arranque de la convocatoria y seguimiento del progreso desde el primer día.",
+    title: "Activa tu Panel de escuela",
+    body: "Te damos acceso al Panel de escuela y das de alta a tus alumnos tú mismo, cuando quieras.",
   },
 ];
 
@@ -133,31 +133,28 @@ const CASOS = [
 
 const FAQ_PARTNERS = [
   {
-    q: "¿Cuál es el mínimo de licencias?",
-    a: "Trabajamos desde 10 licencias, el primer tramo de nuestro programa de volumen; a partir de ahí el precio por licencia baja cuanto mayor es el pedido.",
+    q: "¿Hay un mínimo de alumnos?",
+    a: "El tramo Inicio cubre hasta 15 alumnos al año. Si prefieres no comprometerte, el tramo Sin compromiso te permite pagar solo los alumnos que des de alta.",
   },
   {
     q: "¿Podemos probarlo antes de contratar?",
     a: "Sí. Damos acceso completo gratuito a tu equipo docente durante la evaluación, sin compromiso.",
   },
   {
-    q: "¿Se puede personalizar con nuestra marca?",
-    a: "Ofrecemos marca conjunta y comunicaciones a alumnos con tu identidad en los planes de centro.",
+    q: "¿Podemos crear nuestras propias preguntas?",
+    a: "Sí. Generas preguntas con nuestra IA dentro de la cuota de tu tramo. Cada una pasa una auditoría de calidad automática y tu equipo decide cuáles publicar. Solo las ven tus alumnos.",
   },
   {
     q: "¿Qué pasa si cambia el estándar del PMI®?",
-    a: "Las actualizaciones de contenido están incluidas en la licencia: mantenemos el banco alineado al ECO vigente.",
+    a: "Las actualizaciones de contenido están incluidas en el contrato: mantenemos el banco alineado al ECO vigente.",
   },
 ];
 
-// Tramos de descuento por volumen: a menor número de licencias, precio más alto
-// (89€, techo del tramo de entrada); a mayor volumen, precio más bajo (59€, el
-// "desde" real mostrado en la página) -- pero SIEMPRE por encima del precio
-// individual (Premium 6 meses, 54,90€), en todos los tramos, sin excepción.
 const PRICING_TIERS = [
-  { range: "10-49 licencias", price: "89,90", highlight: false },
-  { range: "50-199 licencias", price: "69,90", highlight: false },
-  { range: "200+ licencias", price: "59,90", highlight: true },
+  { name: "Inicio", students: "15", price: "55 €", total: "825 €", questions: "30", highlight: false },
+  { name: "Estándar", students: "40", price: "45 €", total: "1.800 €", questions: "75", highlight: true },
+  { name: "Pro", students: "80", price: "38 €", total: "3.040 €", questions: "150", highlight: false },
+  { name: "Sin compromiso", students: "Los que necesites", price: "60 €", total: "según alumnos", questions: "20", highlight: false },
 ];
 
 function PartnersPage() {
@@ -174,9 +171,9 @@ function PartnersPage() {
             <span className="text-accent">con el simulador PMP® que nadie más tiene</span>
           </h1>
           <p className="mt-5 text-base leading-relaxed text-muted-foreground sm:text-lg">
-            Licencias por volumen del único simulador en español construido nativamente para el
-            examen actual (ECO 2026 / PMBOK® 8), con motor adaptativo y practicum interactivo real.
-            Te preparamos la propuesta en menos de 48 horas.
+            Un contrato anual con plazas de alumno para el único simulador en español construido
+            nativamente para el examen actual (ECO 2026 / PMBOK® 8), con panel de escuela y
+            generación de preguntas con IA. Te preparamos la propuesta en menos de 48 horas.
           </p>
           <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <a
@@ -193,7 +190,7 @@ function PartnersPage() {
             </a>
           </div>
           <p className="mt-4 text-xs text-muted-foreground">
-            Demo gratuita para tu equipo docente · Sin permanencia · Facturación única
+            Demo gratuita para tu equipo docente · Contrato anual · Facturación única
           </p>
         </div>
 
@@ -201,7 +198,7 @@ function PartnersPage() {
           {[
             { k: "180", v: "preguntas por simulacro" },
             { k: "48 h", v: "para tu propuesta" },
-            { k: "59,90 €", v: "desde, por licencia" },
+            { k: "38 €", v: "desde, por alumno y año" },
             { k: "100 %", v: "alineado al ECO 2026" },
           ].map((s) => (
             <div key={s.v} className="rounded-xl border border-border bg-card p-4 text-center">
@@ -301,47 +298,63 @@ function PartnersPage() {
       </section>
 
       <section id="pricing" className="border-t border-border">
-        <div className="mx-auto max-w-4xl px-4 py-16 text-center sm:px-6">
-          <h2 className="font-display text-2xl font-bold sm:text-3xl">Precios por volumen</h2>
-          <p className="mt-3 text-sm text-muted-foreground">
-            Licencias de 6 meses (misma duración que nuestra licencia Premium individual). Desde 59,90
-            €/licencia a partir de 200 unidades — cuéntanos cuántas necesitas y te preparamos una
-            propuesta cerrada.
-          </p>
-
-          <div className="mx-auto mt-8 grid max-w-3xl gap-4 sm:grid-cols-3">
-            {PRICING_TIERS.map((tier) => (
-              <div
-                key={tier.range}
-                className={`rounded-2xl border bg-card p-6 text-left ${
-                  tier.highlight ? "border-2 border-accent" : "border-border"
-                }`}
-              >
-                <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                  {tier.range}
-                </p>
-                <p className="mt-2 flex items-baseline gap-1">
-                  <span className="font-display text-3xl font-bold">{tier.price} €</span>
-                  <span className="text-xs text-muted-foreground">/ licencia</span>
-                </p>
-                {tier.highlight && (
-                  <p className="mt-1 text-xs font-semibold text-accent">Mejor precio</p>
-                )}
-              </div>
-            ))}
+        <div className="mx-auto max-w-5xl px-4 py-16 sm:px-6">
+          <div className="text-center">
+            <h2 className="font-display text-2xl font-bold sm:text-3xl">Contrato anual por escuela</h2>
+            <p className="mx-auto mt-3 max-w-3xl text-sm leading-relaxed text-muted-foreground">
+              Cada contrato incluye plazas de alumno durante un año. Cada alta consume una plaza
+              durante todo el año de contrato, y el alumno conserva el acceso hasta su finalización.
+            </p>
           </div>
 
-          <div className="mx-auto mt-6 max-w-sm rounded-2xl border-2 border-accent bg-card p-8 text-left">
-            <p className="text-sm font-medium text-muted-foreground">Todas las licencias incluyen</p>
+          <div className="mt-8 overflow-x-auto rounded-2xl border border-border bg-card">
+            <table className="w-full min-w-[760px] border-collapse text-left text-sm">
+              <thead className="bg-muted/60 text-xs uppercase tracking-wide text-muted-foreground">
+                <tr>
+                  <th scope="col" className="px-5 py-4 font-semibold">Tramo</th>
+                  <th scope="col" className="px-5 py-4 font-semibold">Alumnos/año</th>
+                  <th scope="col" className="px-5 py-4 font-semibold">Precio por alumno</th>
+                  <th scope="col" className="px-5 py-4 font-semibold">Total anual</th>
+                  <th scope="col" className="px-5 py-4 font-semibold">Preguntas IA/mes</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {PRICING_TIERS.map((tier) => (
+                  <tr key={tier.name} className={tier.highlight ? "bg-accent/5" : undefined}>
+                    <th scope="row" className="px-5 py-5 font-semibold">
+                      <span className="flex flex-wrap items-center gap-2">
+                        {tier.name}
+                        {tier.highlight && (
+                          <span className="rounded-full bg-accent px-2.5 py-1 text-[11px] font-semibold normal-case text-accent-foreground">
+                            Más elegido
+                          </span>
+                        )}
+                      </span>
+                    </th>
+                    <td className="px-5 py-5">{tier.students}</td>
+                    <td className="px-5 py-5 font-semibold">{tier.price}</td>
+                    <td className="px-5 py-5">{tier.total}</td>
+                    <td className="px-5 py-5">{tier.questions}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="mt-4 text-xs leading-relaxed text-muted-foreground">
+            Precios por alumno y año de contrato, en EUR, IVA no incluido. Más de 80 alumnos: precio
+            a medida. ¿Tu centro está en Latinoamérica? Tenemos tarifas en USD adaptadas: consúltanos.
+          </p>
+
+          <div className="mx-auto mt-8 max-w-3xl rounded-2xl border-2 border-accent bg-card p-6 text-left sm:p-8">
+            <p className="text-sm font-medium">Todos los tramos incluyen</p>
             <ul className="mt-4 space-y-2.5 text-sm">
               {[
-                "Banco completo ECO 2026 / PMBOK® 8",
-                "Simulacros completos de 180 preguntas",
-                "Practicum interactivo completo (hotspot, gráficos, casos)",
-                "Motor adaptativo y analítica por tarea ECO",
-                "6 meses de acceso por licencia",
-                "Actualizaciones del estándar incluidas",
-                "Soporte al alumno y alta de grupos gestionada",
+                "Acceso completo de cada alumno al simulador (simulacros completos y medios, práctica por dominio, análisis de errores) hasta el fin del contrato.",
+                "Panel de escuela: alta de alumnos y revisores, seguimiento y gestión de plazas.",
+                "Generación de preguntas propias con IA, con la cuota mensual del tramo.",
+                "Auditoría de calidad automática de cada pregunta y revisión por tu equipo antes de publicarla.",
+                "Banco común de más de 580 preguntas revisadas, alineado con el ECO 2026 y la guía PMBOK® 8.",
+                "Actualizaciones de contenido incluidas.",
               ].map((f) => (
                 <li key={f} className="flex items-start gap-2">
                   <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-success" />
@@ -351,7 +364,7 @@ function PartnersPage() {
             </ul>
             <a
               href="#contacto"
-              className="mt-6 block w-full rounded-lg bg-accent px-6 py-3 text-center text-sm font-semibold text-accent-foreground transition-colors hover:bg-accent/90"
+              className="mx-auto mt-6 block w-full max-w-sm rounded-lg bg-accent px-6 py-3 text-center text-sm font-semibold text-accent-foreground transition-colors hover:bg-accent/90"
             >
               Solicitar propuesta
             </a>

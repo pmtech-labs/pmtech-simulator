@@ -344,7 +344,7 @@ function ProfilePage() {
             })}
           </div>
           <p className="mt-3 text-xs text-muted-foreground">
-            * Precio de lanzamiento. Precios en EUR, impuestos no incluidos.
+            * Precio de lanzamiento. Precios en EUR, IVA incluido.
           </p>
           <p className="mt-3 rounded-lg border border-border bg-muted/60 p-3 text-xs leading-relaxed text-muted-foreground">
             El cobro online todavía no está activo: al continuar verás el resumen del plan y cómo

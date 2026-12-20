@@ -659,8 +659,8 @@ function Pricing() {
       </div>
 
       <p className="mx-auto mt-6 max-w-lg text-center text-xs text-muted-foreground">
-        Precios en EUR, impuestos no incluidos. Puedes cancelar o hacer upgrade en cualquier
-        momento desde tu perfil.
+        Precios en EUR, IVA incluido. Puedes cancelar o hacer upgrade en cualquier momento desde
+        tu perfil.
       </p>
       {PLANS.some((p) => p.regularPrice) && (
         <p className="mx-auto mt-2 max-w-lg text-center text-xs text-muted-foreground">
@@ -681,7 +681,7 @@ function Pricing() {
         <div className="mx-auto mt-8 max-w-3xl rounded-2xl border border-border bg-card p-6 text-center sm:p-8">
           <h3 className="font-display text-lg font-semibold">¿Necesitas licencias para tu centro o empresa?</h3>
           <p className="mt-2 text-sm text-muted-foreground">
-            Descuentos por volumen, panel de seguimiento del progreso y propuesta en 48 horas.
+            Contratos anuales por plazas de alumno, panel de escuela y generación de preguntas con IA.
           </p>
           <div className="mt-5 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <Link
