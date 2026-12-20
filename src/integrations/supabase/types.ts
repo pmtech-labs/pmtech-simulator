@@ -984,12 +984,14 @@ export type Database = {
         Row: {
           branding: NonNullable<Json>
           contact_email: string | null
+          contract_starts_at: string
           created_at: string
           id: string
           license_expires_at: string
           monthly_generation_quota: number
           name: string
           quality_tier: string
+          school_plan_code: string | null
           seats_limit: number
           slug: string
           status: string
@@ -999,12 +1001,14 @@ export type Database = {
         Insert: {
           branding?: NonNullable<Json>
           contact_email?: string | null
+          contract_starts_at?: string
           created_at?: string
           id?: string
           license_expires_at?: string
           monthly_generation_quota?: number
           name: string
           quality_tier?: string
+          school_plan_code?: string | null
           seats_limit?: number
           slug: string
           status?: string
@@ -1013,18 +1017,28 @@ export type Database = {
         Update: {
           branding?: NonNullable<Json>
           contact_email?: string | null
+          contract_starts_at?: string
           created_at?: string
           id?: string
           license_expires_at?: string
           monthly_generation_quota?: number
           name?: string
           quality_tier?: string
+          school_plan_code?: string | null
           seats_limit?: number
           slug?: string
           status?: string
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "organizations_school_plan_code_fkey"
+            columns: ["school_plan_code"]
+            isOneToOne: false
+            referencedRelation: "school_plans"
+            referencedColumns: ["code"]
+          },
+        ]
       }
       partner_contact_submissions: {
         Row: {
@@ -1589,6 +1603,122 @@ export type Database = {
         }
         Relationships: []
       }
+      school_contracts: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          currency: string
+          id: string
+          invoice_ref: string | null
+          notes: string | null
+          org_id: string
+          paid_at: string | null
+          payment_method: string
+          payment_status: string
+          period_end: string
+          period_start: string
+          plan_code: string
+          price_per_student_cents: number
+          stripe_invoice_id: string | null
+          students_included: number | null
+          total_cents: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          currency: string
+          id?: string
+          invoice_ref?: string | null
+          notes?: string | null
+          org_id: string
+          paid_at?: string | null
+          payment_method?: string
+          payment_status?: string
+          period_end: string
+          period_start: string
+          plan_code: string
+          price_per_student_cents: number
+          stripe_invoice_id?: string | null
+          students_included?: number | null
+          total_cents: number
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          currency?: string
+          id?: string
+          invoice_ref?: string | null
+          notes?: string | null
+          org_id?: string
+          paid_at?: string | null
+          payment_method?: string
+          payment_status?: string
+          period_end?: string
+          period_start?: string
+          plan_code?: string
+          price_per_student_cents?: number
+          stripe_invoice_id?: string | null
+          students_included?: number | null
+          total_cents?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "school_contracts_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "school_contracts_plan_code_fkey"
+            columns: ["plan_code"]
+            isOneToOne: false
+            referencedRelation: "school_plans"
+            referencedColumns: ["code"]
+          },
+        ]
+      }
+      school_plans: {
+        Row: {
+          code: string
+          created_at: string
+          currency: string
+          is_active: boolean
+          monthly_generation_quota: number
+          name: string
+          price_per_student_cents: number
+          region: string
+          sort_order: number
+          students_per_year: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          code: string
+          created_at?: string
+          currency?: string
+          is_active?: boolean
+          monthly_generation_quota?: number
+          name: string
+          price_per_student_cents: number
+          region: string
+          sort_order?: number
+          students_per_year?: number | null
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          currency?: string
+          is_active?: boolean
+          monthly_generation_quota?: number
+          name?: string
+          price_per_student_cents?: number
+          region?: string
+          sort_order?: number
+          students_per_year?: number | null
+        }
+        Relationships: []
+      }
       training_leads: {
         Row: {
           company: string | null
@@ -1956,6 +2086,71 @@ export type Database = {
       org_quota_remaining: { Args: { p_org: string }; Returns: number }
       org_role: { Args: { p_org: string; p_user: string }; Returns: string }
       org_seats_used: { Args: { p_org: string }; Returns: number }
+      platform_school_overview: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          admins: number
+          contract_starts_at: string
+          days_left: number
+          generation_used_month: number
+          last_contract_currency: string
+          last_contract_payment_status: string
+          last_contract_total_cents: number
+          license_expires_at: string
+          monthly_generation_quota: number
+          name: string
+          org_id: string
+          plan_code: string
+          plan_name: string
+          questions_pending_review: number
+          questions_published: number
+          region: string
+          reviewers: number
+          seats_limit: number
+          seats_used: number
+          slug: string
+          status: string
+        }[]
+      }
+      platform_set_school_contract: {
+        Args: {
+          p_actor?: string
+          p_invoice_ref?: string
+          p_months: number
+          p_notes?: string
+          p_org: string
+          p_payment_status?: string
+          p_plan: string
+          p_price_per_student_cents?: number
+          p_start: string
+          p_students?: number
+        }
+        Returns: {
+          created_at: string
+          created_by: string | null
+          currency: string
+          id: string
+          invoice_ref: string | null
+          notes: string | null
+          org_id: string
+          paid_at: string | null
+          payment_method: string
+          payment_status: string
+          period_end: string
+          period_start: string
+          plan_code: string
+          price_per_student_cents: number
+          stripe_invoice_id: string | null
+          students_included: number | null
+          total_cents: number
+        }
+        SetofOptions: {
+          from: "*"
+          to: "school_contracts"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       record_error_type: {
         Args: {
           p_error_type: Database["public"]["Enums"]["error_type_enum"]
