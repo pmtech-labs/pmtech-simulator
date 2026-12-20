@@ -1,5 +1,7 @@
 import { supabase } from "@/integrations/supabase/client";
+import type { QuestionContent, QuestionOption } from "@/lib/questionContent";
 import { isStaffRole, type SchoolStaffRole } from "@/lib/schoolAccess";
+import type { ImportItem } from "@/lib/schoolImport";
 
 /**
  * Capa de servicios del Panel de escuela (`/escuela/*`).
@@ -175,6 +177,7 @@ export interface SchoolOverview {
   organization: Partial<SchoolOrganization> | null;
   seats: { used: number; limit: number | null };
   generation_quota: { monthly: number | null; remaining_this_month: number | null };
+  ai_quota: { improve_remaining_this_month: number | null; import_remaining_this_month: number | null };
   members: SchoolMember[];
 }
 
@@ -182,6 +185,7 @@ export async function getSchoolOverview(orgId: string): Promise<SchoolOverview> 
   const payload = asRecord(await callSchool<unknown>("school_members", orgId));
   const seats = asRecord(payload["seats"]);
   const quota = asRecord(payload["generation_quota"]);
+  const aiQuota = asRecord(payload["ai_quota"]);
   const members = Array.isArray(payload["members"]) ? (payload["members"] as SchoolMember[]) : [];
   const org = payload["organization"];
   return {
@@ -190,6 +194,10 @@ export async function getSchoolOverview(orgId: string): Promise<SchoolOverview> 
     generation_quota: {
       monthly: asNumber(quota["monthly"]),
       remaining_this_month: asNumber(quota["remaining_this_month"]),
+    },
+    ai_quota: {
+      improve_remaining_this_month: asNumber(aiQuota["improve_remaining_this_month"]),
+      import_remaining_this_month: asNumber(aiQuota["import_remaining_this_month"]),
     },
     members,
   };
@@ -279,6 +287,10 @@ export interface QualityAudit {
 export interface QualityReport {
   findings?: QualityFinding[] | null;
   audit?: QualityAudit | null;
+  /** Última propuesta de mejora de la IA, si la hay. */
+  improvement?: { status?: string | null } | null;
+  /** Observaciones registradas al importar la pregunta. */
+  import_concerns?: unknown;
 }
 
 export interface SchoolQuestion {
@@ -295,6 +307,8 @@ export interface SchoolQuestion {
   cluster_scenario?: string | null;
   quality_status?: string | null;
   quality_report?: QualityReport | null;
+  origin?: string | null;
+  import_id?: string | null;
 }
 
 export interface SchoolQuestionPage {
@@ -314,7 +328,13 @@ export const SCHOOL_PAGE_SIZE = 20;
 
 export async function listSchoolQuestions(
   orgId: string,
-  params: { status: string; page: number; qualityStatus?: string | undefined },
+  params: {
+    status: string;
+    page: number;
+    qualityStatus?: string | undefined;
+    origin?: string | undefined;
+    importId?: string | undefined;
+  },
 ): Promise<SchoolQuestionPage> {
   const payload = await callSchool<unknown>("admin_questions", orgId, {
     query: {
@@ -322,6 +342,8 @@ export async function listSchoolQuestions(
       page: params.page,
       page_size: SCHOOL_PAGE_SIZE,
       quality_status: params.qualityStatus,
+      origin: params.origin,
+      import_id: params.importId,
     },
   });
   return toQuestionPage(payload);
@@ -351,6 +373,257 @@ export async function updateSchoolQuestionStatus(
 
 export async function reauditSchoolQuestions(orgId: string, questionIds: string[]): Promise<unknown> {
   return callSchool<unknown>("quality_audit", orgId, { method: "POST", body: { question_ids: questionIds } });
+}
+
+/* --------------------------- Propuestas de mejora --------------------------- */
+
+export type ImprovementStatus = "pending" | "no_changes" | "not_recoverable" | "failed";
+
+export interface QuestionImprovement {
+  status: string;
+  issues: string[];
+  difficulty_estimate: number | null;
+  proposed: QuestionContent | null;
+  proposed_scenario: string | null;
+  error: string | null;
+}
+
+export interface ProposeResult {
+  improvement: QuestionImprovement;
+  original: QuestionContent;
+  charged: boolean;
+  improve_remaining: number | null;
+}
+
+export interface AcceptResult {
+  quality_status: string | null;
+  audit: { agrees?: boolean | null; ambiguous?: unknown; issues?: unknown } | null;
+  findings: QualityFinding[];
+  scenario_applied: boolean;
+}
+
+function asStrings(value: unknown): string[] {
+  if (Array.isArray(value)) return value.filter((v) => v !== null && v !== undefined && v !== "").map((v) => String(v));
+  if (typeof value === "string" && value.trim()) return [value];
+  return [];
+}
+
+function asText(value: unknown): string | null {
+  return typeof value === "string" && value.trim() ? value : null;
+}
+
+function asContent(value: unknown): QuestionContent | null {
+  if (!value || typeof value !== "object") return null;
+  const o = value as Record<string, unknown>;
+  const options: QuestionOption[] = Array.isArray(o["options"])
+    ? o["options"].map((raw, i) => {
+        const opt = asRecord(raw);
+        return { id: String(opt["id"] ?? String.fromCharCode(65 + i)), text: String(opt["text"] ?? "") };
+      })
+    : [];
+  return {
+    stem: typeof o["stem"] === "string" ? o["stem"] : "",
+    options,
+    correct_answer: asStrings(o["correct_answer"]),
+    explanation: typeof o["explanation"] === "string" ? o["explanation"] : "",
+  };
+}
+
+/** Propuestas de mejora que le quedan a la escuela este mes. */
+export async function getImproveRemaining(orgId: string): Promise<number | null> {
+  const payload = asRecord(await callSchool<unknown>("question_improve", orgId));
+  return asNumber(payload["improve_remaining"]);
+}
+
+/**
+ * Pide a la IA una propuesta de mejora (20-60 s). Si la pregunta ya tiene una
+ * pendiente y no se fuerza, la devuelve sin coste.
+ */
+export async function proposeImprovement(
+  orgId: string,
+  input: { questionId: string; force?: boolean | undefined; instructions?: string | undefined },
+): Promise<ProposeResult> {
+  const payload = asRecord(
+    await callSchool<unknown>("question_improve", orgId, {
+      method: "POST",
+      body: {
+        action: "propose",
+        question_id: input.questionId,
+        ...(input.force ? { force: true } : {}),
+        ...(input.instructions?.trim() ? { instructions: input.instructions.trim() } : {}),
+      },
+    }),
+  );
+  const imp = asRecord(payload["improvement"]);
+  return {
+    improvement: {
+      status: typeof imp["status"] === "string" ? imp["status"] : "failed",
+      issues: asStrings(imp["issues"]),
+      difficulty_estimate: asNumber(imp["difficulty_estimate"]),
+      proposed: asContent(imp["proposed"]),
+      proposed_scenario: asText(imp["proposed_scenario"]),
+      error: asText(imp["error"]),
+    },
+    original: asContent(payload["original"]) ?? { stem: "", options: [], correct_answer: [], explanation: "" },
+    charged: payload["charged"] === true,
+    improve_remaining: asNumber(payload["improve_remaining"]),
+  };
+}
+
+/** Acepta la propuesta pendiente o guarda una versión editada (10-30 s: se vuelve a auditar). */
+export async function acceptImprovement(
+  orgId: string,
+  questionId: string,
+  edited?: QuestionContent | undefined,
+): Promise<AcceptResult> {
+  const payload = asRecord(
+    await callSchool<unknown>("question_improve", orgId, {
+      method: "POST",
+      body: { action: "accept", question_id: questionId, ...(edited ? { edited } : {}) },
+    }),
+  );
+  const audit = payload["audit"];
+  return {
+    quality_status: asText(payload["quality_status"]),
+    audit: audit && typeof audit === "object" ? (audit as AcceptResult["audit"]) : null,
+    findings: Array.isArray(payload["findings"]) ? (payload["findings"] as QualityFinding[]) : [],
+    scenario_applied: payload["scenario_applied"] === true,
+  };
+}
+
+export async function discardImprovement(orgId: string, questionId: string): Promise<void> {
+  await callSchool<unknown>("question_improve", orgId, {
+    method: "POST",
+    body: { action: "discard", question_id: questionId },
+  });
+}
+
+/* ---------------------------- Importación de banco -------------------------- */
+
+export interface SchoolImportSummary {
+  id: string;
+  filename: string | null;
+  received: number | null;
+  inserted: number | null;
+  skipped: number | null;
+  status: string | null;
+  created_at: string | null;
+  finished_at: string | null;
+}
+
+export interface ImportSkip {
+  row: number | null;
+  reason: string;
+}
+
+export interface ImportWarning {
+  row: number | null;
+  concerns: string[];
+}
+
+export interface SchoolImportsResult {
+  import_remaining: number | null;
+  max_items_per_request: number | null;
+  imports: SchoolImportSummary[];
+}
+
+export interface SchoolImportDetail {
+  import: SchoolImportSummary;
+  skipped: ImportSkip[];
+  warnings: ImportWarning[];
+  quality: { pending: number; passed: number; flagged: number; failed: number };
+  total_questions: number | null;
+}
+
+export interface ImportBatchResult {
+  import_id: string | null;
+  received: number;
+  inserted: number;
+  skipped: ImportSkip[];
+  warnings: ImportWarning[];
+  import_remaining: number | null;
+}
+
+function toImportSummary(value: unknown): SchoolImportSummary {
+  const o = asRecord(value);
+  return {
+    id: String(o["id"] ?? ""),
+    filename: asText(o["filename"]),
+    received: asNumber(o["received"]),
+    inserted: asNumber(o["inserted"]),
+    skipped: Array.isArray(o["skipped"]) ? o["skipped"].length : asNumber(o["skipped"]),
+    status: asText(o["status"]),
+    created_at: asText(o["created_at"]),
+    finished_at: asText(o["finished_at"]),
+  };
+}
+
+function toSkips(value: unknown): ImportSkip[] {
+  if (!Array.isArray(value)) return [];
+  return value.map((raw) => {
+    const o = asRecord(raw);
+    return { row: asNumber(o["row"]), reason: typeof o["reason"] === "string" ? o["reason"] : "—" };
+  });
+}
+
+function toWarnings(value: unknown): ImportWarning[] {
+  if (!Array.isArray(value)) return [];
+  return value.map((raw) => {
+    const o = asRecord(raw);
+    return { row: asNumber(o["row"]), concerns: asStrings(o["concerns"]) };
+  });
+}
+
+export async function listSchoolImports(orgId: string): Promise<SchoolImportsResult> {
+  const payload = asRecord(await callSchool<unknown>("school_import", orgId));
+  return {
+    import_remaining: asNumber(payload["import_remaining"]),
+    max_items_per_request: asNumber(payload["max_items_per_request"]),
+    imports: Array.isArray(payload["imports"]) ? payload["imports"].map(toImportSummary) : [],
+  };
+}
+
+export async function getSchoolImport(orgId: string, importId: string): Promise<SchoolImportDetail> {
+  const payload = asRecord(await callSchool<unknown>("school_import", orgId, { query: { import_id: importId } }));
+  const report = asRecord(asRecord(payload["import"])["report"]);
+  const quality = asRecord(payload["quality"]);
+  return {
+    import: toImportSummary(payload["import"]),
+    skipped: toSkips(report["skipped"]),
+    warnings: toWarnings(report["warnings"]),
+    quality: {
+      pending: asNumber(quality["pending"]) ?? 0,
+      passed: asNumber(quality["passed"]) ?? 0,
+      flagged: asNumber(quality["flagged"]) ?? 0,
+      failed: asNumber(quality["failed"]) ?? 0,
+    },
+    total_questions: asNumber(payload["total_questions"]),
+  };
+}
+
+/** Envía un lote (máximo 25 preguntas; puede tardar hasta 60 s). */
+export async function postSchoolImportBatch(
+  orgId: string,
+  input: { importId: string | null; filename: string; items: ImportItem[] },
+): Promise<ImportBatchResult> {
+  const payload = asRecord(
+    await callSchool<unknown>("school_import", orgId, {
+      method: "POST",
+      body: {
+        ...(input.importId ? { import_id: input.importId } : {}),
+        filename: input.filename,
+        items: input.items,
+      },
+    }),
+  );
+  return {
+    import_id: asText(payload["import_id"]),
+    received: asNumber(payload["received"]) ?? input.items.length,
+    inserted: asNumber(payload["inserted"]) ?? 0,
+    skipped: toSkips(payload["skipped"]),
+    warnings: toWarnings(payload["warnings"]),
+    import_remaining: asNumber(payload["import_remaining"]),
+  };
 }
 
 /* ------------------------------- Catálogo ECO ------------------------------ */

@@ -65,6 +65,7 @@ function SchoolSummaryPage() {
   const org = overview.data?.organization ?? current.organization;
   const seats = overview.data?.seats;
   const quota = overview.data?.generation_quota;
+  const aiQuota = overview.data?.ai_quota;
   const expires = org?.license_expires_at ?? current.organization?.license_expires_at ?? null;
   const expired = expires ? new Date(expires).getTime() < Date.now() : false;
   const starts = org?.contract_starts_at ?? current.organization?.contract_starts_at ?? null;
@@ -111,7 +112,7 @@ function SchoolSummaryPage() {
           </div>
         </div>
 
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           <StatCard
             label="Plazas usadas / contratadas"
             value={seats ? `${seats.used} / ${seats.limit ?? "—"}` : "—"}
@@ -121,6 +122,18 @@ function SchoolSummaryPage() {
             label="Cuota de generación restante este mes"
             value={quota?.remaining_this_month != null ? String(quota.remaining_this_month) : "—"}
             {...(quota?.monthly != null ? { hint: `de ${quota.monthly} preguntas al mes` } : {})}
+            loading={overview.isPending}
+          />
+          <StatCard
+            label="Propuestas de mejora restantes"
+            value={aiQuota?.improve_remaining_this_month != null ? String(aiQuota.improve_remaining_this_month) : "—"}
+            hint="este mes"
+            loading={overview.isPending}
+          />
+          <StatCard
+            label="Importaciones restantes"
+            value={aiQuota?.import_remaining_this_month != null ? String(aiQuota.import_remaining_this_month) : "—"}
+            hint="este mes"
             loading={overview.isPending}
           />
         </div>

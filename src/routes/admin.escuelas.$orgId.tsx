@@ -234,6 +234,8 @@ function AdminSchoolDetailPage() {
                 {detail.data.seats_used} / {org.seats_limit ?? "—"}
               </Field>
               <Field label="Cuota de generación mensual">{org.monthly_generation_quota ?? "—"}</Field>
+              <Field label="Cuota mensual de mejoras">{org.monthly_improve_quota ?? "La del tramo"}</Field>
+              <Field label="Cuota mensual de importación">{org.monthly_import_quota ?? "La del tramo"}</Field>
             </dl>
           </section>
 

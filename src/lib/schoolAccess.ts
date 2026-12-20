@@ -3,7 +3,7 @@
  */
 export type SchoolRole = "school_admin" | "school_reviewer" | "student";
 export type SchoolStaffRole = "school_admin" | "school_reviewer";
-export type SchoolSection = "resumen" | "generar" | "revision" | "alumnos";
+export type SchoolSection = "resumen" | "generar" | "revision" | "alumnos" | "importar";
 
 /** Máximo de preguntas por lote de generación. */
 export const MAX_BATCH_SIZE = 25;
@@ -24,6 +24,7 @@ export function sectionFromPath(pathname: string): SchoolSection {
   if (pathname.startsWith("/escuela/generar")) return "generar";
   if (pathname.startsWith("/escuela/revision")) return "revision";
   if (pathname.startsWith("/escuela/alumnos")) return "alumnos";
+  if (pathname.startsWith("/escuela/importar")) return "importar";
   return "resumen";
 }
 

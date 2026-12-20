@@ -1,5 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { ArrowLeft, ClipboardCheck, LayoutDashboard, LogOut, Sparkles, Users } from "lucide-react";
+import { ArrowLeft, ClipboardCheck, LayoutDashboard, LogOut, Sparkles, Upload, Users } from "lucide-react";
 import type { ReactNode } from "react";
 
 import {
@@ -20,6 +20,7 @@ const SCHOOL_NAV = [
   { to: "/escuela", section: "resumen", label: "Resumen", icon: LayoutDashboard },
   { to: "/escuela/generar", section: "generar", label: "Generar preguntas", icon: Sparkles },
   { to: "/escuela/revision", section: "revision", label: "Revisión", icon: ClipboardCheck },
+  { to: "/escuela/importar", section: "importar", label: "Importar banco", icon: Upload },
   { to: "/escuela/alumnos", section: "alumnos", label: "Alumnos y equipo", icon: Users },
 ] as const satisfies readonly { to: string; section: SchoolSection; label: string; icon: unknown }[];
 

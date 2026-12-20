@@ -55,6 +55,7 @@ import { Route as AdminUsuariosRouteImport } from './routes/admin.usuarios'
 import { Route as EscuelaIndexRouteImport } from './routes/escuela.index'
 import { Route as EscuelaAlumnosRouteImport } from './routes/escuela.alumnos'
 import { Route as EscuelaGenerarRouteImport } from './routes/escuela.generar'
+import { Route as EscuelaImportarRouteImport } from './routes/escuela.importar'
 import { Route as EscuelaRevisionRouteImport } from './routes/escuela.revision'
 import { Route as AdminEscuelasIndexRouteImport } from './routes/admin.escuelas.index'
 import { Route as AdminEscuelasOrgIdRouteImport } from './routes/admin.escuelas.$orgId'
@@ -291,6 +292,11 @@ const EscuelaGenerarRoute = EscuelaGenerarRouteImport.update({
   path: '/generar',
   getParentRoute: () => EscuelaRoute,
 } as any)
+const EscuelaImportarRoute = EscuelaImportarRouteImport.update({
+  id: '/importar',
+  path: '/importar',
+  getParentRoute: () => EscuelaRoute,
+} as any)
 const EscuelaRevisionRoute = EscuelaRevisionRouteImport.update({
   id: '/revision',
   path: '/revision',
@@ -352,6 +358,7 @@ export interface FileRoutesByFullPath {
   '/admin/usuarios': typeof AdminUsuariosRoute
   '/escuela/alumnos': typeof EscuelaAlumnosRoute
   '/escuela/generar': typeof EscuelaGenerarRoute
+  '/escuela/importar': typeof EscuelaImportarRoute
   '/escuela/revision': typeof EscuelaRevisionRoute
   '/admin/': typeof AdminIndexRoute
   '/escuela/': typeof EscuelaIndexRoute
@@ -401,6 +408,7 @@ export interface FileRoutesByTo {
   '/admin/usuarios': typeof AdminUsuariosRoute
   '/escuela/alumnos': typeof EscuelaAlumnosRoute
   '/escuela/generar': typeof EscuelaGenerarRoute
+  '/escuela/importar': typeof EscuelaImportarRoute
   '/escuela/revision': typeof EscuelaRevisionRoute
   '/admin': typeof AdminIndexRoute
   '/escuela': typeof EscuelaIndexRoute
@@ -453,6 +461,7 @@ export interface FileRoutesById {
   '/admin/usuarios': typeof AdminUsuariosRoute
   '/escuela/alumnos': typeof EscuelaAlumnosRoute
   '/escuela/generar': typeof EscuelaGenerarRoute
+  '/escuela/importar': typeof EscuelaImportarRoute
   '/escuela/revision': typeof EscuelaRevisionRoute
   '/admin/': typeof AdminIndexRoute
   '/escuela/': typeof EscuelaIndexRoute
@@ -506,6 +515,7 @@ export interface FileRouteTypes {
     | '/admin/usuarios'
     | '/escuela/alumnos'
     | '/escuela/generar'
+    | '/escuela/importar'
     | '/escuela/revision'
     | '/admin/'
     | '/escuela/'
@@ -555,6 +565,7 @@ export interface FileRouteTypes {
     | '/admin/usuarios'
     | '/escuela/alumnos'
     | '/escuela/generar'
+    | '/escuela/importar'
     | '/escuela/revision'
     | '/admin'
     | '/escuela'
@@ -606,6 +617,7 @@ export interface FileRouteTypes {
     | '/admin/usuarios'
     | '/escuela/alumnos'
     | '/escuela/generar'
+    | '/escuela/importar'
     | '/escuela/revision'
     | '/admin/'
     | '/escuela/'
@@ -975,6 +987,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EscuelaGenerarRouteImport
       parentRoute: typeof EscuelaRoute
     }
+    '/escuela/importar': {
+      id: '/escuela/importar'
+      path: '/importar'
+      fullPath: '/escuela/importar'
+      preLoaderRoute: typeof EscuelaImportarRouteImport
+      parentRoute: typeof EscuelaRoute
+    }
     '/escuela/revision': {
       id: '/escuela/revision'
       path: '/revision'
@@ -1030,6 +1049,7 @@ const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
 interface EscuelaRouteChildren {
   EscuelaAlumnosRoute: typeof EscuelaAlumnosRoute
   EscuelaGenerarRoute: typeof EscuelaGenerarRoute
+  EscuelaImportarRoute: typeof EscuelaImportarRoute
   EscuelaRevisionRoute: typeof EscuelaRevisionRoute
   EscuelaIndexRoute: typeof EscuelaIndexRoute
 }
@@ -1037,6 +1057,7 @@ interface EscuelaRouteChildren {
 const EscuelaRouteChildren: EscuelaRouteChildren = {
   EscuelaAlumnosRoute: EscuelaAlumnosRoute,
   EscuelaGenerarRoute: EscuelaGenerarRoute,
+  EscuelaImportarRoute: EscuelaImportarRoute,
   EscuelaRevisionRoute: EscuelaRevisionRoute,
   EscuelaIndexRoute: EscuelaIndexRoute,
 }

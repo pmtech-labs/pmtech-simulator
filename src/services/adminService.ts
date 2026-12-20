@@ -577,6 +577,9 @@ export interface AdminSchoolOrganization {
   license_expires_at?: string | null;
   seats_limit?: number | null;
   monthly_generation_quota?: number | null;
+  /** `null` = la del tramo. */
+  monthly_improve_quota?: number | null;
+  monthly_import_quota?: number | null;
 }
 
 export interface AdminSchoolContract {
@@ -644,6 +647,9 @@ export type SchoolAction =
       contact_email?: string;
       monthly_generation_quota?: number;
       seats_limit?: number;
+      /** `null` = usar la cuota del tramo. */
+      monthly_improve_quota?: number | null;
+      monthly_import_quota?: number | null;
     };
 
 export interface SchoolActionResult {

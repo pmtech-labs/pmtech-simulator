@@ -41,6 +41,8 @@ export function EditSchoolDialog({
   const [contactEmail, setContactEmail] = useState("");
   const [quota, setQuota] = useState("");
   const [seats, setSeats] = useState("");
+  const [improveQuota, setImproveQuota] = useState("");
+  const [importQuota, setImportQuota] = useState("");
   const [validation, setValidation] = useState<string | null>(null);
 
   const update = useMutation({
@@ -55,12 +57,21 @@ export function EditSchoolDialog({
     setContactEmail(organization.contact_email ?? "");
     setQuota(organization.monthly_generation_quota != null ? String(organization.monthly_generation_quota) : "");
     setSeats(organization.seats_limit != null ? String(organization.seats_limit) : "");
+    setImproveQuota(organization.monthly_improve_quota != null ? String(organization.monthly_improve_quota) : "");
+    setImportQuota(organization.monthly_import_quota != null ? String(organization.monthly_import_quota) : "");
     setValidation(null);
     reset();
   }, [open, organization, reset]);
 
   const submit = () => {
-    const changes: { name?: string; contact_email?: string; monthly_generation_quota?: number; seats_limit?: number } = {};
+    const changes: {
+      name?: string;
+      contact_email?: string;
+      monthly_generation_quota?: number;
+      seats_limit?: number;
+      monthly_improve_quota?: number | null;
+      monthly_import_quota?: number | null;
+    } = {};
 
     const cleanName = name.trim();
     if (!cleanName) return setValidation("El nombre no puede quedar vacío.");
@@ -82,6 +93,23 @@ export function EditSchoolDialog({
       const n = nonNegativeInt(seats);
       if (n === null) return setValidation("Las plazas deben ser un número entero.");
       changes.seats_limit = n;
+    }
+
+    // Cuotas opcionales: vacío = la del tramo (se envía `null`).
+    if (improveQuota.trim() !== String(organization.monthly_improve_quota ?? "")) {
+      const n = improveQuota.trim() === "" ? null : nonNegativeInt(improveQuota);
+      if (improveQuota.trim() !== "" && n === null) {
+        return setValidation("La cuota mensual de mejoras debe ser un número entero o quedar vacía.");
+      }
+      changes.monthly_improve_quota = n;
+    }
+
+    if (importQuota.trim() !== String(organization.monthly_import_quota ?? "")) {
+      const n = importQuota.trim() === "" ? null : nonNegativeInt(importQuota);
+      if (importQuota.trim() !== "" && n === null) {
+        return setValidation("La cuota mensual de importación debe ser un número entero o quedar vacía.");
+      }
+      changes.monthly_import_quota = n;
     }
 
     setValidation(null);
@@ -125,6 +153,28 @@ export function EditSchoolDialog({
             <div className="space-y-1.5">
               <Label htmlFor="edit-school-seats">Plazas contratadas</Label>
               <Input id="edit-school-seats" inputMode="numeric" value={seats} onChange={(e) => setSeats(e.target.value)} />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="edit-school-improve-quota">Cuota mensual de mejoras</Label>
+              <Input
+                id="edit-school-improve-quota"
+                inputMode="numeric"
+                placeholder="La del tramo"
+                value={improveQuota}
+                onChange={(e) => setImproveQuota(e.target.value)}
+              />
+              <p className="text-xs text-muted-foreground">Vacío = la del tramo.</p>
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="edit-school-import-quota">Cuota mensual de importación</Label>
+              <Input
+                id="edit-school-import-quota"
+                inputMode="numeric"
+                placeholder="La del tramo"
+                value={importQuota}
+                onChange={(e) => setImportQuota(e.target.value)}
+              />
+              <p className="text-xs text-muted-foreground">Vacío = la del tramo.</p>
             </div>
           </div>
           <FormError message={validation ?? (update.error ? update.error.message : null)} />
