@@ -427,6 +427,57 @@ export type Database = {
         }
         Relationships: []
       }
+      email_log: {
+        Row: {
+          created_at: string
+          dedupe_key: string | null
+          error: string | null
+          id: string
+          kind: string
+          org_id: string | null
+          provider_id: string | null
+          status: string
+          subject: string | null
+          to_email: string
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          dedupe_key?: string | null
+          error?: string | null
+          id?: string
+          kind: string
+          org_id?: string | null
+          provider_id?: string | null
+          status: string
+          subject?: string | null
+          to_email: string
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          dedupe_key?: string | null
+          error?: string | null
+          id?: string
+          kind?: string
+          org_id?: string | null
+          provider_id?: string | null
+          status?: string
+          subject?: string | null
+          to_email?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "email_log_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       exam_items: {
         Row: {
           answered_at: string | null
@@ -2077,6 +2128,10 @@ export type Database = {
       }
       is_org_staff: {
         Args: { p_org: string; p_user: string }
+        Returns: boolean
+      }
+      notifications_secret_matches: {
+        Args: { p_secret: string }
         Returns: boolean
       }
       org_generation_used: {
