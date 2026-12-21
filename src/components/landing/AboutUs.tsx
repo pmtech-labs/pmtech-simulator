@@ -83,25 +83,23 @@ export function AboutUs() {
             En paralelo llevamos más de una década formando a profesionales: damos clase en el
             Executive MBA de <strong className="text-foreground">UNIR</strong>, impartimos Dirección
             de Proyectos en la <strong className="text-foreground">Cámara de Comercio de Madrid</strong>{" "}
-            desde 2016 y formamos en gestión de proyectos en EOI, EALDE y Cerem. Entre nosotros
-            sumamos un Máster en Project Management por la{" "}
+            desde 2016 y formamos en gestión de proyectos en EOI, EALDE y Cerem. Sumamos un Máster
+            en Project Management por la{" "}
             <strong className="text-foreground">George Washington University</strong>, un doctorado
             en comunicaciones y certificaciones PMP® y PMO-CP® del propio PMI®, junto a PSM®, CSM®,
             SCPO®, KMP®, ITIL®, ISO 20000 y BIM®.
           </p>
           <p className="mt-4 text-sm leading-relaxed text-muted-foreground sm:text-base">
             También sabemos lo que cuesta convertir una idea en un producto tecnológico: hemos
-            fundado y dirigido <strong className="text-foreground">iCommunity</strong>, una empresa
-            de tecnología avanzada dedicada a la confianza digital y la protección de datos en
-            sectores regulados, con actividad en Europa y Latinoamérica.
+            fundado una empresa de tecnología avanzada dedicada a la confianza digital y la protección
+            de datos con IA en sectores regulados.
           </p>
           <p className="mt-4 text-sm leading-relaxed text-muted-foreground sm:text-base">
-            Este simulador no nace de un banco de preguntas comprado a terceros. Nuestras preguntas
-            salen de situaciones que hemos vivido dirigiendo proyectos reales y de años corrigiendo
-            los mismos errores en el aula. Hoy coordinamos además proyectos de innovación con IA en
-            el Grupo PROEDUCA (UNIR), la misma tecnología que sostiene el motor de diagnóstico de
-            este simulador. No es un experimento: es la forma en que ya enseñamos, convertida en
-            software.
+            Nuestro simulador no nace de un banco de preguntas sintético. Nuestras preguntas salen
+            de situaciones que hemos vivido dirigiendo proyectos reales y de años corrigiendo los
+            mismos errores en el aula. Hoy coordinamos además proyectos de innovación con IA, la
+            misma tecnología que sostiene el motor de diagnóstico de este simulador. Por ello este
+            simulador es la forma en que ya enseñamos, convertida en software.
           </p>
         </div>
 
