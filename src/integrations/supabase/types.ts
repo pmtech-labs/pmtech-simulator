@@ -998,6 +998,48 @@ export type Database = {
           },
         ]
       }
+      org_ai_usage: {
+        Row: {
+          actor: string | null
+          created_at: string
+          id: string
+          import_id: string | null
+          kind: string
+          org_id: string
+          question_id: string | null
+          units: number
+        }
+        ComputedFields: never
+        Insert: {
+          actor?: string | null
+          created_at?: string
+          id?: string
+          import_id?: string | null
+          kind: string
+          org_id: string
+          question_id?: string | null
+          units?: number
+        }
+        Update: {
+          actor?: string | null
+          created_at?: string
+          id?: string
+          import_id?: string | null
+          kind?: string
+          org_id?: string
+          question_id?: string | null
+          units?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "org_ai_usage_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       org_members: {
         Row: {
           created_at: string
@@ -1040,6 +1082,8 @@ export type Database = {
           id: string
           license_expires_at: string
           monthly_generation_quota: number
+          monthly_import_quota: number | null
+          monthly_improve_quota: number | null
           name: string
           quality_tier: string
           school_plan_code: string | null
@@ -1057,6 +1101,8 @@ export type Database = {
           id?: string
           license_expires_at?: string
           monthly_generation_quota?: number
+          monthly_import_quota?: number | null
+          monthly_improve_quota?: number | null
           name: string
           quality_tier?: string
           school_plan_code?: string | null
@@ -1073,6 +1119,8 @@ export type Database = {
           id?: string
           license_expires_at?: string
           monthly_generation_quota?: number
+          monthly_import_quota?: number | null
+          monthly_improve_quota?: number | null
           name?: string
           quality_tier?: string
           school_plan_code?: string | null
@@ -1161,6 +1209,57 @@ export type Database = {
           stripe_price_id?: string | null
         }
         Relationships: []
+      }
+      question_imports: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          filename: string | null
+          finished_at: string | null
+          id: string
+          inserted: number
+          org_id: string | null
+          received: number
+          report: Json | null
+          skipped: number
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          filename?: string | null
+          finished_at?: string | null
+          id?: string
+          inserted?: number
+          org_id?: string | null
+          received?: number
+          report?: Json | null
+          skipped?: number
+          status?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          filename?: string | null
+          finished_at?: string | null
+          id?: string
+          inserted?: number
+          org_id?: string | null
+          received?: number
+          report?: Json | null
+          skipped?: number
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "question_imports_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       question_rejections: {
         Row: {
@@ -1379,9 +1478,11 @@ export type Database = {
           format: Database["public"]["Enums"]["item_format"]
           generation_job_id: string | null
           id: string
+          import_id: string | null
           item_type: Database["public"]["Enums"]["item_type"]
           options: NonNullable<Json>
           org_id: string | null
+          origin: string
           performance_domain:
             | Database["public"]["Enums"]["performance_domain_type"]
             | null
@@ -1421,9 +1522,11 @@ export type Database = {
           format?: Database["public"]["Enums"]["item_format"]
           generation_job_id?: string | null
           id?: string
+          import_id?: string | null
           item_type?: Database["public"]["Enums"]["item_type"]
           options: NonNullable<Json>
           org_id?: string | null
+          origin?: string
           performance_domain?:
             | Database["public"]["Enums"]["performance_domain_type"]
             | null
@@ -1462,9 +1565,11 @@ export type Database = {
           format?: Database["public"]["Enums"]["item_format"]
           generation_job_id?: string | null
           id?: string
+          import_id?: string | null
           item_type?: Database["public"]["Enums"]["item_type"]
           options?: NonNullable<Json>
           org_id?: string | null
+          origin?: string
           performance_domain?:
             | Database["public"]["Enums"]["performance_domain_type"]
             | null
@@ -1505,6 +1610,13 @@ export type Database = {
             columns: ["generation_job_id"]
             isOneToOne: false
             referencedRelation: "generation_jobs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "questions_import_id_fkey"
+            columns: ["import_id"]
+            isOneToOne: false
+            referencedRelation: "question_imports"
             referencedColumns: ["id"]
           },
           {
@@ -1737,6 +1849,8 @@ export type Database = {
           currency: string
           is_active: boolean
           monthly_generation_quota: number
+          monthly_import_quota: number
+          monthly_improve_quota: number
           name: string
           price_per_student_cents: number
           region: string
@@ -1750,6 +1864,8 @@ export type Database = {
           currency?: string
           is_active?: boolean
           monthly_generation_quota?: number
+          monthly_import_quota?: number
+          monthly_improve_quota?: number
           name: string
           price_per_student_cents: number
           region: string
@@ -1762,6 +1878,8 @@ export type Database = {
           currency?: string
           is_active?: boolean
           monthly_generation_quota?: number
+          monthly_import_quota?: number
+          monthly_improve_quota?: number
           name?: string
           price_per_student_cents?: number
           region?: string
@@ -1910,11 +2028,13 @@ export type Database = {
           generation_job_id: string | null
           generation_model_id: string | null
           generation_provider: string | null
+          import_id: string | null
           item_type: string | null
           latest_rejection_reason: string | null
           open_reports_count: number | null
           options: Json | null
           org_id: string | null
+          origin: string | null
           performance_domain: string | null
           process_group: string | null
           quality_report: Json | null
@@ -2105,6 +2225,52 @@ export type Database = {
           times_used_in_exams: number
         }[]
       }
+      get_question_stats_v2: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          approach: string
+          cluster_id: string
+          cluster_scenario: string
+          correct_answer: Json
+          correction_count: number
+          correction_notes: string
+          correction_status: string
+          created_at: string
+          difficulty: number
+          domain_code: string
+          domain_name: string
+          explanation: string
+          focus_tags: string[]
+          format: string
+          generation_connector_id: string
+          generation_connector_name: string
+          generation_job_id: string
+          generation_model_id: string
+          generation_provider: string
+          import_id: string
+          item_type: string
+          latest_rejection_reason: string
+          open_reports_count: number
+          options: Json
+          org_id: string
+          origin: string
+          performance_domain: string
+          process_group: string
+          quality_report: Json
+          quality_status: string
+          question_id: string
+          question_number: number
+          status: string
+          stem: string
+          success_rate_pct: number
+          tag_codes: string[]
+          task_id: string
+          task_title: string
+          times_answered: number
+          times_correct: number
+          times_used_in_exams: number
+        }[]
+      }
       get_untagged_ae_questions: {
         Args: { p_limit: number }
         Returns: {
@@ -2133,6 +2299,10 @@ export type Database = {
       notifications_secret_matches: {
         Args: { p_secret: string }
         Returns: boolean
+      }
+      org_ai_quota_remaining: {
+        Args: { p_kind: string; p_org: string }
+        Returns: number
       }
       org_generation_used: {
         Args: { p_month?: string; p_org: string }
