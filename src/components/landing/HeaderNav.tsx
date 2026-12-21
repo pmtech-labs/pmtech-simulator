@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { ChevronDown } from "lucide-react";
+import { Building2, ChevronDown } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 /**
@@ -54,6 +54,20 @@ const DIRECT: NavItem[] = [
   { label: "Precios", hash: "precios" },
   { label: "Sobre nosotros", hash: "sobre-nosotros" },
 ];
+
+/** Acceso destacado para academias, centros y formadores. */
+function AcademyLink({ className = "", onClick }: { className?: string; onClick?: () => void }) {
+  return (
+    <Link
+      to="/partners"
+      onClick={onClick}
+      className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-accent/50 bg-accent/15 px-3 py-1.5 font-semibold text-accent-ink transition-colors hover:bg-accent/25 ${className}`}
+    >
+      <Building2 className="h-3.5 w-3.5" aria-hidden />
+      Para academias
+    </Link>
+  );
+}
 
 function ItemLink({
   item,
@@ -137,7 +151,7 @@ function Dropdown({ group, onHome }: { group: NavGroup; onHome: boolean }) {
 
 export function HeaderNav({ onHome }: { onHome: boolean }) {
   return (
-    <nav className="flex items-center gap-7 text-[13px] font-medium text-muted-foreground">
+    <nav className="flex items-center gap-5 text-[13px] font-medium text-muted-foreground 2xl:gap-7">
       {GROUPS.map((g) => (
         <Dropdown key={g.label} group={g} onHome={onHome} />
       ))}
@@ -149,6 +163,7 @@ export function HeaderNav({ onHome }: { onHome: boolean }) {
           className="whitespace-nowrap transition-colors hover:text-foreground"
         />
       ))}
+      <AcademyLink />
     </nav>
   );
 }
@@ -156,6 +171,7 @@ export function HeaderNav({ onHome }: { onHome: boolean }) {
 export function MobileNav({ onHome, onNavigate }: { onHome: boolean; onNavigate: () => void }) {
   return (
     <nav className="flex flex-col gap-5 text-sm">
+      <AcademyLink onClick={onNavigate} className="w-fit px-4 py-2" />
       {GROUPS.map((g) => (
         <div key={g.label}>
           <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">

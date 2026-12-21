@@ -321,15 +321,23 @@ function Hero() {
               <p className="mt-3 text-xs text-hero-muted/80">
                 Sin permanencia · Cancela cuando quieras · Licencias para 1, 3 o 6 meses
               </p>
-              <p className="mt-2 text-xs text-hero-muted/80">
-                ¿Eres centro de formación?{" "}
-                <Link
-                  to="/partners"
-                  className="font-semibold text-hero-foreground underline underline-offset-4 transition-colors hover:text-accent"
-                >
-                  Descubre nuestro programa de partners
-                </Link>
-              </p>
+              <Link
+                to="/partners"
+                className="group mt-6 flex max-w-lg items-center gap-3 rounded-xl border border-accent/50 bg-hero-foreground/10 p-3 pr-4 backdrop-blur transition-colors hover:bg-hero-foreground/20"
+              >
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-accent text-accent-foreground">
+                  <Building2 className="h-5 w-5" aria-hidden />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm font-semibold text-hero-foreground">
+                    ¿Eres una academia, centro de formación o formador?
+                  </span>
+                  <span className="mt-0.5 block text-xs text-hero-muted">
+                    Panel propio, tu marca y preguntas con IA · Desde 38 € por alumno y año
+                  </span>
+                </span>
+                <ArrowRight className="h-4 w-4 shrink-0 text-accent transition-transform group-hover:translate-x-0.5" aria-hidden />
+              </Link>
             </Reveal>
 
             {/* Stats en fila horizontal */}
