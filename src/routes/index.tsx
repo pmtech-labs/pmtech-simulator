@@ -168,7 +168,7 @@ export const Route = createFileRoute("/")({
 const STATS = [
   { value: "+10", label: "años preparando el examen PMP®" },
   { value: "+1000", label: "profesionales certificados" },
-  { value: "550+", label: "preguntas originales en el banco" },
+  { value: "3500+", label: "preguntas originales en el banco" },
 ];
 
 const FEATURES = [
