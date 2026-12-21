@@ -14,22 +14,36 @@ import {
   SkipForward,
   X,
 } from "lucide-react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 
 import { RequireAuth } from "@/components/auth/RequireAuth";
 import { ResultReportButton } from "@/components/export/ResultReportButton";
+import { CaseScenario } from "@/components/exam/CaseScenario";
 import { DistractorAnalytics } from "@/components/exam/DistractorAnalytics";
 import { EarnedValueChart } from "@/components/exam/EarnedValueChart";
+import { ExamBottomBar } from "@/components/exam/ExamBottomBar";
+import { ExamTopBar } from "@/components/exam/ExamTopBar";
+import { ExamTutorial } from "@/components/exam/ExamTutorial";
 import { ExplanationPanel } from "@/components/exam/ExplanationPanel";
 import { FlagButton } from "@/components/exam/OptionList";
 import { QuestionGraphic, QuestionInput } from "@/components/exam/QuestionInput";
 import { QuestionNavigator } from "@/components/exam/QuestionNavigator";
 import { ReportIssueButton } from "@/components/exam/ReportIssueButton";
+import { SectionReview, type ReviewFilter } from "@/components/exam/SectionReview";
+import { ShortcutsDialog } from "@/components/exam/ShortcutsDialog";
+import { TimeWarningBanner } from "@/components/exam/TimeWarningBanner";
+import { Calculator } from "@/components/exam/tools/Calculator";
+import { ExamToolbar } from "@/components/exam/tools/ExamToolbar";
+import { HighlightableText } from "@/components/exam/tools/HighlightableText";
+import { Whiteboard } from "@/components/exam/tools/Whiteboard";
+import { useExamShortcuts } from "@/hooks/useExamShortcuts";
+import { useExamTools } from "@/hooks/useExamTools";
 import { ChatbotWidget } from "@/components/support/ChatbotWidget";
 import { HelpLinks } from "@/components/support/HelpLinks";
 
 import { BREAK_SECONDS } from "@/data/mockData";
 import { ERROR_TYPE_LABELS, ERROR_TYPE_SHORT } from "@/lib/errorTypes";
+import { crossedTimeWarning, setSkipExamTutorial, shouldShowExamTutorial } from "@/lib/examTools";
 import {
   clearExamProgress,
   loadExamProgress,
@@ -120,6 +134,22 @@ function ExamPage() {
   const [resume, setResume] = useState<ExamProgress | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
 
+  /** Tutorial previo de los simulacros: el examen no se crea hasta salir de él. */
+  const [showTutorial, setShowTutorial] = useState(false);
+  const examLike = mode === "full_sim" || mode === "half_sim";
+
+  const begin = useCallback(() => {
+    clearExamProgress();
+    startExam({
+      mode,
+      domains: search.dominio ? [search.dominio] : undefined,
+      unitId: search.unidad,
+      totalQuestions: search.preguntas,
+    })
+      .then(setSession)
+      .catch((e: Error) => setLoadError(e.message));
+  }, [mode, search.dominio, search.unidad, search.preguntas]);
+
   useEffect(() => {
     if (startedRef.current) return;
     startedRef.current = true;
@@ -133,16 +163,12 @@ function ExamPage() {
       }
     }
 
-    clearExamProgress();
-    startExam({
-      mode,
-      domains: search.dominio ? [search.dominio] : undefined,
-      unitId: search.unidad,
-      totalQuestions: search.preguntas,
-    })
-      .then(setSession)
-      .catch((e: Error) => setLoadError(e.message));
-  }, [mode, search.dominio, search.unidad, search.preguntas, search.reanudar]);
+    if (examLike && shouldShowExamTutorial()) {
+      setShowTutorial(true);
+      return;
+    }
+    begin();
+  }, [begin, examLike, search.reanudar]);
 
   if (loadError) {
     return (
@@ -167,6 +193,19 @@ function ExamPage() {
           </div>
         </div>
       </div>
+    );
+  }
+
+  if (showTutorial) {
+    return (
+      <ExamTutorial
+        examName={mode === "half_sim" ? "Medio simulacro PMP®" : "Simulacro PMP®"}
+        onStart={(skipNextTime) => {
+          if (skipNextTime) setSkipExamTutorial(true);
+          setShowTutorial(false);
+          begin();
+        }}
+      />
     );
   }
 
@@ -273,10 +312,19 @@ function ExamRunner({ session, resume }: { session: ExamSession; resume?: ExamPr
   const [pendingNextSection, setPendingNextSection] = useState<number | null>(null);
   const [breaksUsed, setBreaksUsed] = useState(resume?.breaksUsed ?? session.breaksUsed ?? 0);
   const [closingSection, setClosingSection] = useState(false);
-  const [confirmCloseSectionOpen, setConfirmCloseSectionOpen] = useState(false);
   const [sectionError, setSectionError] = useState<string | null>(null);
   const [onlyFlagged, setOnlyFlagged] = useState(false);
   const [breakSeconds, setBreakSeconds] = useState(BREAK_SECONDS);
+
+  /** Herramientas del examen (pizarra, resaltados, tachados y zoom se guardan con el progreso). */
+  const tools = useExamTools(resume?.tools);
+  const [showTime, setShowTime] = useState(true);
+  const [showCounter, setShowCounter] = useState(true);
+  const [helpOpen, setHelpOpen] = useState(false);
+  /** Minutos del aviso de tiempo visible (30, 15 o 5), o null. */
+  const [timeWarning, setTimeWarning] = useState<number | null>(null);
+  /** Recorrido activo desde la pantalla de revisión: ids del filtro elegido. */
+  const [reviewNav, setReviewNav] = useState<string[] | null>(null);
   const questionStart = useRef(Date.now());
   /** Respuesta ya registrada en el backend por pregunta (evita reenvíos). */
   const savedRef = useRef<Record<string, string>>({});
@@ -419,6 +467,7 @@ function ExamRunner({ session, resume }: { session: ExamSession; resume?: ExamPr
       );
       setIndex(first === -1 ? 0 : first);
       setOnlyFlagged(false);
+      setReviewNav(null);
       setPhase("exam");
     },
     [questions, sectionIdx, sections],
@@ -426,7 +475,6 @@ function ExamRunner({ session, resume }: { session: ExamSession; resume?: ExamPr
 
   /** Cierra el bloque actual contra el backend (R6). */
   async function confirmCloseSection() {
-    setConfirmCloseSectionOpen(false);
     setClosingSection(true);
     setSectionError(null);
     await saveAllPending();
@@ -498,6 +546,23 @@ function ExamRunner({ session, resume }: { session: ExamSession; resume?: ExamPr
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [seconds, summary, finishing, phase]);
 
+  // Avisos no bloqueantes a los 30, 15 y 5 minutos restantes.
+  const previousSeconds = useRef(seconds);
+  useEffect(() => {
+    const minutes =
+      timed && phase !== "break" ? crossedTimeWarning(previousSeconds.current, seconds) : null;
+    previousSeconds.current = seconds;
+    if (minutes === null) return;
+    setTimeWarning(minutes);
+    // Como en el examen real, el reloj vuelve a mostrarse en los últimos 5 minutos.
+    if (minutes <= 5) setShowTime(true);
+  }, [seconds, timed, phase]);
+  useEffect(() => {
+    if (timeWarning === null) return;
+    const t = setTimeout(() => setTimeWarning(null), 20_000);
+    return () => clearTimeout(t);
+  }, [timeWarning]);
+
   // Auto-guardado local del progreso (respuestas, marcadas y tiempo restante).
   const snapshot = useRef({
     session,
@@ -509,6 +574,7 @@ function ExamRunner({ session, resume }: { session: ExamSession; resume?: ExamPr
     seconds,
     closedSections,
     breaksUsed,
+    tools: tools.state,
   });
   snapshot.current = {
     session,
@@ -520,6 +586,7 @@ function ExamRunner({ session, resume }: { session: ExamSession; resume?: ExamPr
     seconds,
     closedSections,
     breaksUsed,
+    tools: tools.state,
   };
 
   const persist = useCallback(() => {
@@ -535,6 +602,7 @@ function ExamRunner({ session, resume }: { session: ExamSession; resume?: ExamPr
       secondsLeft: s.seconds,
       closedSections: s.closedSections,
       breaksUsed: s.breaksUsed,
+      tools: s.tools,
     });
   }, []);
 
@@ -565,7 +633,91 @@ function ExamRunner({ session, resume }: { session: ExamSession; resume?: ExamPr
     persist();
   }, [answers, feedback, flagged, index, sectionIdx, phase, summary, persist]);
 
+  // Resaltados, tachados, zoom y dibujo: guardado inmediato. Las notas de texto
+  // se guardan con el intervalo y al salir, para no serializar en cada tecla.
+  const { highlights, struck, zoom, strokes } = tools.state;
+  useEffect(() => {
+    if (summary) return;
+    persist();
+  }, [highlights, struck, zoom, strokes, summary, persist]);
+
   const answeredCount = Object.keys(answers).length;
+
+  const examLike = !formative;
+  const examName = session.mode === "half_sim" ? "Medio simulacro PMP®" : examLike ? "Simulacro PMP®" : "Práctica PMP®";
+  const examTitle = multiSection
+    ? `${examName} — Sección ${section.sectionNumber} de ${sections.length}`
+    : examName;
+
+  const toggleFlag = (id: string) => setFlagged((f) => ({ ...f, [id]: !f[id] }));
+  const goTo = (i: number) => {
+    void saveSilently();
+    setIndex(i);
+  };
+  const indexOfId = (id: string | undefined) => questions.findIndex((x) => x.id === id);
+
+  // Recorrido desde la pantalla de revisión: solo las preguntas del filtro elegido.
+  const reviewIds = reviewNav ?? [];
+  const reviewPos = reviewIds.indexOf(q.id);
+  const inReviewNav = reviewPos >= 0;
+  const canPrev = inReviewNav ? reviewPos > 0 : index > firstIndexOfSection;
+  const nextOpensReview = inReviewNav
+    ? reviewPos === reviewIds.length - 1
+    : index >= lastIndexOfSection;
+
+  const openReview = () => {
+    void saveSilently();
+    setReviewNav(null);
+    setPhase("review");
+  };
+  const goPrev = () => {
+    if (!canPrev) return;
+    goTo(inReviewNav ? indexOfId(reviewIds[reviewPos - 1]) : index - 1);
+  };
+  const goNext = () => {
+    if (nextOpensReview) openReview();
+    else goTo(inReviewNav ? indexOfId(reviewIds[reviewPos + 1]) : index + 1);
+  };
+  /** Entra a la sección desde la revisión, limitada a un filtro y, si se indica, a partir de una pregunta. */
+  const startReview = (filter: ReviewFilter, fromId?: string) => {
+    const ids = sectionQuestions
+      .filter((item) =>
+        filter === "all" ? true : filter === "unanswered" ? !answers[item.id] : flagged[item.id],
+      )
+      .map((item) => item.id);
+    const target = indexOfId(fromId ?? ids[0]);
+    if (target < 0) return;
+    setReviewNav(ids);
+    setIndex(target);
+    setPhase("exam");
+  };
+
+  useExamShortcuts(
+    phase === "exam" && !summary && !finishing && !confirming && !navOpen && !helpOpen,
+    {
+      onOption: (i) => {
+        const option = q.options?.[i];
+        const hasOptionList =
+          q.format !== "matching" && q.format !== "enhanced_matching" && q.format !== "hotspot";
+        if (option && hasOptionList) toggleOption(option.id);
+      },
+      onPrev: goPrev,
+      onNext: goNext,
+      onFlag: () => toggleFlag(q.id),
+      onCalculator: () => tools.setCalcOpen(!tools.calcOpen),
+      onWhiteboard: () => tools.setBoardOpen(!tools.boardOpen),
+      onHelp: () => setHelpOpen(true),
+    },
+  );
+
+  // Cada pregunta empieza arriba del todo.
+  const mainScroll = useRef<HTMLElement>(null);
+  const questionScroll = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    mainScroll.current?.scrollTo(0, 0);
+    questionScroll.current?.scrollTo(0, 0);
+  }, [index]);
+
 
   if (summary) {
     return (
@@ -679,127 +831,229 @@ function ExamRunner({ session, resume }: { session: ExamSession; resume?: ExamPr
     );
   }
 
-  // R6 — Pantalla de revisión obligatoria al final de cada bloque.
+  // R6 — Pantalla de revisión de la sección (Review Screen).
   if (phase === "review") {
-    const pending = sectionQuestions.filter((item) => !answers[item.id]).length;
-    const marked = sectionQuestions.filter((item) => flagged[item.id]).length;
     return (
-      <div className="min-h-screen bg-background px-4 py-8 sm:px-6">
-        <div className="mx-auto max-w-3xl space-y-5">
-          <div className="rounded-2xl border border-border bg-card p-5">
-            <h1 className="font-display text-xl font-bold">
-              Revisión de la sección {section.sectionNumber}
-            </h1>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Revisa tus respuestas antes de cerrar la sección. Pulsa cualquier pregunta para volver
-              a ella y modificar tu respuesta.
-            </p>
-            <div className="num mt-3 flex flex-wrap gap-3 text-xs text-muted-foreground">
-              <span>{sectionQuestions.length - pending} respondidas</span>
-              <span>{pending} sin responder</span>
-              <span>{marked} marcadas</span>
-              <span>Tiempo restante: {fmt(seconds)}</span>
-            </div>
-          </div>
-
-          <div className="rounded-2xl border border-border bg-card p-5">
-            <ul className="divide-y divide-border">
-              {sectionQuestions.map((item) => {
-                const globalIdx = questions.findIndex((x) => x.id === item.id);
-                const answered = Boolean(answers[item.id]);
-                return (
-                  <li key={item.id}>
-                    <button
-                      onClick={() => {
-                        void saveSilently();
-                        setIndex(globalIdx);
-                        setPhase("exam");
-                      }}
-                      className="flex w-full items-center gap-3 py-2.5 text-left hover:bg-secondary/60"
-                    >
-                      <span className="num w-10 shrink-0 text-xs font-semibold text-muted-foreground">
-                        {globalIdx + 1}
-                      </span>
-                      <span className="min-w-0 flex-1 truncate text-sm">{item.stem}</span>
-                      <span className="flex shrink-0 items-center gap-1.5">
-                        <span
-                          className={cn(
-                            "rounded-md px-2 py-0.5 text-[11px] font-semibold",
-                            answered
-                              ? "bg-primary text-primary-foreground"
-                              : "border border-border text-muted-foreground",
-                          )}
-                        >
-                          {answered ? "Respondida" : "Sin responder"}
-                        </span>
-                        {flagged[item.id] && (
-                          <span className="inline-flex items-center gap-1 rounded-md bg-warning-soft px-2 py-0.5 text-[11px] font-semibold text-accent-foreground">
-                            <Flag className="h-3 w-3" /> Marcada
-                          </span>
-                        )}
-                      </span>
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-
-          {sectionError && (
-            <p className="rounded-lg border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive">
-              {sectionError}
-            </p>
-          )}
-
-          <div className="flex flex-wrap justify-end gap-2">
-            <button
-              onClick={() => setPhase("exam")}
-              className="rounded-lg border border-border px-4 py-2 text-sm font-medium hover:bg-secondary"
-            >
-              Seguir revisando
-            </button>
-            <button
-              onClick={() => setConfirmCloseSectionOpen(true)}
-              disabled={closingSection}
-              className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-60"
-            >
-              {closingSection && <Loader2 className="h-4 w-4 animate-spin" />}
-              {isLastSection ? "Finalizar examen" : "Finalizar sección"}
-            </button>
-          </div>
-        </div>
-
-        {confirmCloseSectionOpen && (
-          <div className="fixed inset-0 z-50 grid place-items-center bg-foreground/50 px-4">
-            <div className="w-full max-w-sm rounded-2xl border border-border bg-card p-6">
-              <AlertTriangle className="h-6 w-6 text-accent" />
-              <h2 className="mt-3 text-lg font-semibold">¿Seguro que quieres finalizar?</h2>
-              <p className="mt-1 text-sm text-muted-foreground">
-                No podrás volver a esta sección ni modificar sus respuestas.
-              </p>
-              <div className="mt-5 flex gap-2">
-                <button
-                  onClick={() => setConfirmCloseSectionOpen(false)}
-                  className="flex-1 rounded-lg border border-border px-4 py-2 text-sm font-medium hover:bg-secondary"
-                >
-                  Cancelar
-                </button>
-                <button
-                  onClick={() => void confirmCloseSection()}
-                  className="flex-1 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground"
-                >
-                  Finalizar
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
+      <div className="fixed inset-0 z-20 flex flex-col bg-card text-foreground">
+        <ExamTopBar
+          title={examTitle}
+          time={timed ? fmt(seconds) : null}
+          urgent={seconds <= 300}
+          counter={null}
+          showTime={showTime}
+          showCounter={showCounter}
+          onToggleTime={() => setShowTime((v) => !v)}
+          onToggleCounter={() => setShowCounter((v) => !v)}
+        />
+        <TimeWarningBanner minutes={timeWarning} onDismiss={() => setTimeWarning(null)} />
+        <SectionReview
+          sectionNumber={section.sectionNumber}
+          isLastSection={isLastSection}
+          items={sectionQuestions.map((item) => ({
+            id: item.id,
+            number: questions.findIndex((x) => x.id === item.id) + 1,
+            stem: item.stem,
+            answered: Boolean(answers[item.id]),
+            flagged: Boolean(flagged[item.id]),
+          }))}
+          error={sectionError}
+          closing={closingSection}
+          onOpen={(id) => startReview("all", id)}
+          onToggleFlag={toggleFlag}
+          onReview={(filter) => startReview(filter)}
+          onClose={() => void confirmCloseSection()}
+        />
       </div>
     );
   }
 
   const cluster = q.clusterId ? session.clusters[q.clusterId] : undefined;
+  const scaleStyle = { "--exam-scale": tools.scale } as CSSProperties;
 
+  const toolPanels = (
+    <>
+      {tools.calcOpen && <Calculator onClose={() => tools.setCalcOpen(false)} />}
+      {tools.boardOpen && (
+        <Whiteboard
+          notes={tools.state.notes}
+          strokes={tools.state.strokes}
+          onNotes={tools.setNotes}
+          onStrokes={tools.setStrokes}
+          onClose={() => tools.setBoardOpen(false)}
+        />
+      )}
+      <ShortcutsDialog open={helpOpen} onOpenChange={setHelpOpen} />
+    </>
+  );
+
+  const confirmFinishDialog = confirming && (
+    <div className="fixed inset-0 z-50 grid place-items-center bg-foreground/50 px-4">
+      <div
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby="finish-exam-title"
+        className="w-full max-w-sm rounded-2xl border border-border bg-card p-6"
+      >
+        <AlertTriangle className="h-6 w-6 text-accent" />
+        <h2 id="finish-exam-title" className="mt-3 text-lg font-semibold">
+          ¿Finalizar el examen?
+        </h2>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Has respondido {answeredCount} de {questions.length} preguntas. Una vez finalizado no
+          podrás modificar tus respuestas.
+        </p>
+        <div className="mt-5 flex gap-2">
+          <button
+            onClick={() => setConfirming(false)}
+            className="flex-1 rounded-lg border border-border px-4 py-2 text-sm font-medium hover:bg-secondary"
+          >
+            Seguir respondiendo
+          </button>
+          <button
+            onClick={() => {
+              setConfirming(false);
+              void finalize();
+            }}
+            className="flex-1 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground"
+          >
+            Finalizar
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+
+  const navigator = (onPick: () => void) => (
+    <QuestionNavigator
+      questions={questions}
+      clusters={session.clusters}
+      current={index}
+      answers={answers}
+      flagged={flagged}
+      activeSection={multiSection ? section.sectionNumber : undefined}
+      closedSections={closedSections}
+      onlyFlagged={onlyFlagged}
+      onSelect={(i) => {
+        setReviewNav(null);
+        goTo(i);
+        onPick();
+      }}
+    />
+  );
+
+  // Modos cronometrados: presentación del examen real, sin distracciones.
+  if (examLike) {
+    return (
+      <div className="fixed inset-0 z-20 flex flex-col bg-card text-foreground">
+        <ExamTopBar
+          title={examTitle}
+          time={timed ? fmt(seconds) : null}
+          urgent={seconds <= 300}
+          counter={`${index + 1} de ${questions.length}`}
+          showTime={showTime}
+          showCounter={showCounter}
+          onToggleTime={() => setShowTime((v) => !v)}
+          onToggleCounter={() => setShowCounter((v) => !v)}
+        />
+        <ExamToolbar
+          tools={tools}
+          flagged={Boolean(flagged[q.id])}
+          onFlag={() => toggleFlag(q.id)}
+          onHelp={() => setHelpOpen(true)}
+          className="shrink-0 border-b border-border bg-card px-2 py-1 sm:px-4"
+        />
+        <TimeWarningBanner minutes={timeWarning} onDismiss={() => setTimeWarning(null)} />
+
+        <main
+          ref={mainScroll}
+          style={scaleStyle}
+          className={cn("min-h-0 flex-1 overflow-y-auto", cluster && "lg:overflow-hidden")}
+        >
+          {cluster ? (
+            <div className="lg:grid lg:h-full lg:grid-cols-2 lg:grid-rows-[minmax(0,1fr)]">
+              <CaseScenario
+                key={cluster.id}
+                cluster={cluster}
+                highlights={tools.state.highlights}
+                className="border-b border-border bg-background px-4 py-4 sm:px-6 lg:overflow-y-auto lg:border-r lg:border-b-0 lg:py-6"
+              />
+              <div ref={questionScroll} className="px-4 py-5 sm:px-6 lg:overflow-y-auto lg:py-6">
+                {renderQuestion()}
+              </div>
+            </div>
+          ) : (
+            <div className="mx-auto max-w-3xl px-4 py-6 sm:px-6">{renderQuestion()}</div>
+          )}
+        </main>
+
+        <ExamBottomBar
+          onNavigator={() => setNavOpen(true)}
+          onBackToReview={inReviewNav ? openReview : undefined}
+          onPrev={goPrev}
+          prevDisabled={!canPrev}
+          onNext={goNext}
+          nextKind={nextOpensReview ? "review" : "next"}
+        />
+
+        {navOpen && (
+          <div className="fixed inset-0 z-50">
+            <button
+              className="absolute inset-0 bg-foreground/40"
+              onClick={() => setNavOpen(false)}
+              aria-label="Cerrar navegador"
+            />
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-label="Navegador de preguntas"
+              onKeyDown={(e) => {
+                if (e.key === "Escape") setNavOpen(false);
+              }}
+              className="absolute inset-y-0 right-0 flex w-full max-w-sm flex-col border-l border-border bg-card"
+            >
+              <div className="flex items-center justify-between border-b border-border px-4 py-3">
+                <p className="text-sm font-semibold">Navegador de preguntas</p>
+                <button
+                  autoFocus
+                  onClick={() => setNavOpen(false)}
+                  aria-label="Cerrar navegador"
+                  className="grid h-8 w-8 place-items-center rounded-md hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+              <div className="min-h-0 flex-1 overflow-y-auto p-4">
+                {renderNavActions()}
+                {navigator(() => setNavOpen(false))}
+              </div>
+              <div className="space-y-3 border-t border-border p-4">
+                <p className="num text-xs text-muted-foreground">
+                  {answeredCount} de {questions.length} respondidas
+                </p>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <ReportIssueButton questionId={q.id} examId={session.examId} />
+                  <button
+                    onClick={() => {
+                      setNavOpen(false);
+                      setConfirming(true);
+                    }}
+                    className="rounded-lg border border-border px-3 py-1.5 text-sm font-semibold hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden"
+                  >
+                    Finalizar examen
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {confirmFinishDialog}
+        {toolPanels}
+      </div>
+    );
+  }
+
+  // Práctica por dominio/unidad: misma pantalla de siempre, con las herramientas.
   return (
     <div className="flex min-h-screen flex-col bg-background">
       <header className="sticky top-0 z-30 border-b border-border bg-card">
@@ -850,7 +1104,7 @@ function ExamRunner({ session, resume }: { session: ExamSession; resume?: ExamPr
       </header>
 
       <div className="mx-auto grid w-full max-w-7xl flex-1 gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[minmax(0,1fr)_240px]">
-        <main className="min-w-0 space-y-5">
+        <main className="min-w-0 space-y-5" style={scaleStyle}>
           {index === 0 && !Object.keys(answers).length && (
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-muted/50 p-3">
               <p className="text-xs leading-relaxed text-muted-foreground">
@@ -859,44 +1113,36 @@ function ExamRunner({ session, resume }: { session: ExamSession; resume?: ExamPr
               <HelpLinks />
             </div>
           )}
+          <ExamToolbar
+            tools={tools}
+            onHelp={() => setHelpOpen(true)}
+            className="rounded-xl border border-border bg-card px-2 py-1"
+          />
           {cluster ? (
             <div className="grid gap-5 lg:grid-cols-2">
               <aside className="space-y-3 rounded-2xl border border-border bg-card p-4 lg:sticky lg:top-24 lg:self-start">
                 <h2 className="text-sm font-semibold">{cluster.title}</h2>
                 {cluster.scenarioText.map((p, i) => (
-                  <p key={i} className="text-sm leading-relaxed text-muted-foreground">
-                    {p}
-                  </p>
+                  <HighlightableText
+                    key={i}
+                    hlKey={`c:${cluster.id}:${i}`}
+                    text={p}
+                    ranges={tools.state.highlights[`c:${cluster.id}:${i}`]}
+                    className="exam-text-sm text-muted-foreground"
+                  />
                 ))}
                 <EarnedValueChart chart={cluster.evChart} />
               </aside>
-              <div className="space-y-4">
-                <QuestionBody />
-              </div>
+              <div className="space-y-4">{renderQuestion()}</div>
             </div>
           ) : (
-            <div className="space-y-4">
-              <QuestionBody />
-            </div>
+            <div className="space-y-4">{renderQuestion()}</div>
           )}
         </main>
 
         <aside className="hidden rounded-2xl border border-border bg-card p-4 lg:block lg:sticky lg:top-24 lg:h-fit">
-          <NavActions />
-          <QuestionNavigator
-            questions={questions}
-            clusters={session.clusters}
-            current={index}
-            answers={answers}
-            flagged={flagged}
-            onSelect={(i) => {
-              void saveSilently();
-              setIndex(i);
-            }}
-            activeSection={multiSection ? section.sectionNumber : undefined}
-            closedSections={closedSections}
-            onlyFlagged={onlyFlagged}
-          />
+          {renderNavActions()}
+          {navigator(() => undefined)}
           <p className="num mt-4 border-t border-border pt-3 text-xs text-muted-foreground">
             {answeredCount} de {questions.length} respondidas
           </p>
@@ -910,68 +1156,26 @@ function ExamRunner({ session, resume }: { session: ExamSession; resume?: ExamPr
             onClick={() => setNavOpen(false)}
             aria-label="Cerrar"
           />
-          <div className="absolute bottom-0 w-full rounded-t-2xl border-t border-border bg-card p-4">
+          <div className="absolute bottom-0 max-h-[85vh] w-full overflow-y-auto rounded-t-2xl border-t border-border bg-card p-4">
             <div className="mb-3 flex items-center justify-between">
               <p className="text-sm font-semibold">Preguntas</p>
               <button onClick={() => setNavOpen(false)} aria-label="Cerrar">
                 <X className="h-4 w-4" />
               </button>
             </div>
-            <NavActions />
-            <QuestionNavigator
-              questions={questions}
-              clusters={session.clusters}
-              current={index}
-              answers={answers}
-              flagged={flagged}
-              activeSection={multiSection ? section.sectionNumber : undefined}
-              closedSections={closedSections}
-              onlyFlagged={onlyFlagged}
-              onSelect={(i) => {
-                void saveSilently();
-                setIndex(i);
-                setNavOpen(false);
-              }}
-            />
+            {renderNavActions()}
+            {navigator(() => setNavOpen(false))}
           </div>
         </div>
       )}
 
-      {confirming && (
-        <div className="fixed inset-0 z-50 grid place-items-center bg-foreground/50 px-4">
-          <div className="w-full max-w-sm rounded-2xl border border-border bg-card p-6">
-            <AlertTriangle className="h-6 w-6 text-accent" />
-            <h2 className="mt-3 text-lg font-semibold">¿Finalizar el examen?</h2>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Has respondido {answeredCount} de {questions.length} preguntas. Una vez finalizado no
-              podrás modificar tus respuestas.
-            </p>
-            <div className="mt-5 flex gap-2">
-              <button
-                onClick={() => setConfirming(false)}
-                className="flex-1 rounded-lg border border-border px-4 py-2 text-sm font-medium hover:bg-secondary"
-              >
-                Seguir respondiendo
-              </button>
-              <button
-                onClick={() => {
-                  setConfirming(false);
-                  void finalize();
-                }}
-                className="flex-1 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground"
-              >
-                Finalizar
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
+      {confirmFinishDialog}
+      {toolPanels}
       <ChatbotWidget />
     </div>
   );
 
-  function NavActions() {
+  function renderNavActions() {
     return (
       <div className="mb-3 space-y-1.5 border-b border-border pb-3">
         <button
@@ -986,7 +1190,12 @@ function ExamRunner({ session, resume }: { session: ExamSession; resume?: ExamPr
           {onlyFlagged ? "Ver todas las preguntas" : `Ir a marcadas (${flaggedInSection})`}
         </button>
         <button
-          onClick={() => firstUnansweredIndex >= 0 && setIndex(firstUnansweredIndex)}
+          onClick={() => {
+            if (firstUnansweredIndex < 0) return;
+            setReviewNav(null);
+            goTo(firstUnansweredIndex);
+            setNavOpen(false);
+          }}
           disabled={firstUnansweredIndex < 0}
           className="inline-flex w-full items-center gap-2 rounded-lg border border-border px-2.5 py-1.5 text-xs font-medium disabled:opacity-40"
           title={
@@ -997,9 +1206,12 @@ function ExamRunner({ session, resume }: { session: ExamSession; resume?: ExamPr
         >
           <SkipForward className="h-3.5 w-3.5" /> Primera sin responder
         </button>
-        {multiSection && (
+        {(multiSection || examLike) && (
           <button
-            onClick={() => setPhase("review")}
+            onClick={() => {
+              setNavOpen(false);
+              openReview();
+            }}
             className="inline-flex w-full items-center gap-2 rounded-lg border border-border px-2.5 py-1.5 text-xs font-medium"
           >
             <ListChecks className="h-3.5 w-3.5" /> Revisar sección {section.sectionNumber}
@@ -1009,8 +1221,8 @@ function ExamRunner({ session, resume }: { session: ExamSession; resume?: ExamPr
     );
   }
 
-  function QuestionBody() {
-    const isLastOfSection = index === lastIndexOfSection;
+  /** Cuerpo de la pregunta. Es una función (no un componente) para no remontarlo en cada tic del reloj. */
+  function renderQuestion() {
     return (
       <div
         className="space-y-4 select-none"
@@ -1020,7 +1232,12 @@ function ExamRunner({ session, resume }: { session: ExamSession; resume?: ExamPr
         onDragStart={(e) => e.preventDefault()}
       >
         <QuestionGraphic question={q} />
-        <p className="text-[15px] font-medium leading-relaxed">{q.stem}</p>
+        <HighlightableText
+          hlKey={`q:${q.id}`}
+          text={q.stem}
+          ranges={tools.state.highlights[`q:${q.id}`]}
+          className="exam-text font-medium"
+        />
 
         <QuestionInput
           question={q}
@@ -1028,10 +1245,13 @@ function ExamRunner({ session, resume }: { session: ExamSession; resume?: ExamPr
           disabled={Boolean(qFeedback)}
           correctAnswer={qFeedback?.correctAnswer}
           onChange={(next) => setAnswers((prev) => ({ ...prev, [q.id]: next }))}
+          struck={tools.state.struck[q.id]}
+          strikeMode={tools.strikeMode}
+          onStrike={(id) => tools.toggleStrike(q.id, id)}
         />
 
-        {formative ? (
-          qFeedback ? (
+        {formative &&
+          (qFeedback ? (
             <ExplanationPanel
               question={{
                 ...q,
@@ -1054,59 +1274,41 @@ function ExamRunner({ session, resume }: { session: ExamSession; resume?: ExamPr
             >
               {checking && <Loader2 className="h-4 w-4 animate-spin" />} Comprobar respuesta
             </button>
-          )
-        ) : (
-          <p className="flex items-start gap-2 rounded-lg bg-muted/50 p-3 text-xs leading-relaxed text-muted-foreground">
-            <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-            En la simulación completa no se muestra si aciertas o fallas: verás la corrección al
-            terminar el examen, igual que en el examen oficial.
-          </p>
-        )}
+          ))}
 
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
-          <div className="flex items-center gap-2">
-            <FlagButton
-              flagged={Boolean(flagged[q.id])}
-              onToggle={() => setFlagged((f) => ({ ...f, [q.id]: !f[q.id] }))}
-            />
-            <ReportIssueButton questionId={q.id} examId={session.examId} />
-          </div>
+        {!examLike && (
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
+            <div className="flex items-center gap-2">
+              <FlagButton flagged={Boolean(flagged[q.id])} onToggle={() => toggleFlag(q.id)} />
+              <ReportIssueButton questionId={q.id} examId={session.examId} />
+            </div>
 
-          <div className="flex items-center gap-2">
-            <button
-              disabled={index <= firstIndexOfSection}
-              onClick={() => {
-                void saveSilently();
-                setIndex((i) => i - 1);
-              }}
-              className="inline-flex items-center gap-1 rounded-lg border border-border px-3 py-1.5 text-sm font-medium disabled:opacity-40"
-            >
-              <ChevronLeft className="h-4 w-4" /> Anterior
-            </button>
-            {isLastOfSection ? (
+            <div className="flex flex-wrap items-center gap-2">
+              {inReviewNav && (
+                <button
+                  onClick={openReview}
+                  className="inline-flex items-center gap-1 rounded-lg border border-border px-3 py-1.5 text-sm font-medium"
+                >
+                  <ListChecks className="h-4 w-4" /> Volver a la revisión
+                </button>
+              )}
               <button
-                onClick={() => {
-                  void saveSilently();
-                  setPhase("review");
-                }}
+                disabled={!canPrev}
+                onClick={goPrev}
+                className="inline-flex items-center gap-1 rounded-lg border border-border px-3 py-1.5 text-sm font-medium disabled:opacity-40"
+              >
+                <ChevronLeft className="h-4 w-4" /> Anterior
+              </button>
+              <button
+                onClick={goNext}
                 className="inline-flex items-center gap-1 rounded-lg bg-primary px-3 py-1.5 text-sm font-semibold text-primary-foreground"
               >
-                Revisar sección {section.sectionNumber}
+                {nextOpensReview ? `Revisar sección ${section.sectionNumber}` : "Siguiente"}
                 <ChevronRight className="h-4 w-4" />
               </button>
-            ) : (
-              <button
-                onClick={() => {
-                  void saveSilently();
-                  setIndex((i) => i + 1);
-                }}
-                className="inline-flex items-center gap-1 rounded-lg bg-primary px-3 py-1.5 text-sm font-semibold text-primary-foreground"
-              >
-                Siguiente <ChevronRight className="h-4 w-4" />
-              </button>
-            )}
+            </div>
           </div>
-        </div>
+        )}
       </div>
     );
   }

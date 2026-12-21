@@ -1,4 +1,5 @@
 import type { AnswerFeedback, ExamMode, ExamSession } from "@/services/examService";
+import type { ExamToolsState } from "@/lib/examTools";
 import type { AnswerValue } from "@/types/exam";
 
 /**
@@ -24,18 +25,26 @@ export interface ExamProgress {
   closedSections?: number[];
   /** Descansos consumidos (máximo 2 en la simulación completa). */
   breaksUsed?: number;
-
+  /** Pizarra, resaltados, tachados y zoom del examen en curso. */
+  tools?: ExamToolsState;
 }
 
 export function saveExamProgress(progress: Omit<ExamProgress, "savedAt">) {
   if (typeof window === "undefined") return;
-  try {
+  const write = (value: Omit<ExamProgress, "savedAt">) =>
     window.localStorage.setItem(
       STORAGE_KEY,
-      JSON.stringify({ ...progress, savedAt: Date.now() } satisfies ExamProgress),
+      JSON.stringify({ ...value, savedAt: Date.now() } satisfies ExamProgress),
     );
+  try {
+    write(progress);
   } catch {
-    /* almacenamiento no disponible: el examen sigue funcionando sin reanudación */
+    // Sin espacio: se prioriza el progreso del examen frente al dibujo de la pizarra.
+    try {
+      if (progress.tools) write({ ...progress, tools: { ...progress.tools, strokes: [] } });
+    } catch {
+      /* almacenamiento no disponible: el examen sigue funcionando sin reanudación */
+    }
   }
 }
 

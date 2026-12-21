@@ -39,6 +39,9 @@ export function QuestionInput({
   reveal,
   correctAnswer,
   onChange,
+  struck,
+  strikeMode,
+  onStrike,
 }: {
   question: Question;
   answer: AnswerValue | undefined;
@@ -47,6 +50,10 @@ export function QuestionInput({
   reveal?: boolean;
   correctAnswer?: string[];
   onChange: (next: AnswerValue) => void;
+  /** Tachado de opciones (solo en preguntas de opción múltiple). */
+  struck?: string[];
+  strikeMode?: boolean;
+  onStrike?: (id: string) => void;
 }) {
   const selected = Array.isArray(answer) ? answer : [];
 
@@ -103,6 +110,9 @@ export function QuestionInput({
       disabled={disabled}
       correctAnswer={correctAnswer}
       onToggle={toggle}
+      struck={struck}
+      strikeMode={strikeMode}
+      onStrike={onStrike}
     />
   );
 }
