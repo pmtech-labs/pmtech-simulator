@@ -19,13 +19,13 @@ export function LandingHeader({ onHome = false }: { onHome?: boolean }) {
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-card/90 backdrop-blur">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:gap-6 sm:px-8 lg:px-10">
-        <Link to="/" className="flex min-w-0 items-center rounded-md outline-hidden focus-visible:ring-2 focus-visible:ring-ring lg:mr-4" aria-label={`${branding ? brandName(branding) : PLATFORM_NAME}, inicio`}>
+        <Link to="/" className="flex min-w-0 items-center rounded-md outline-hidden focus-visible:ring-2 focus-visible:ring-ring xl:shrink-0 2xl:mr-4" aria-label={`${branding ? brandName(branding) : PLATFORM_NAME}, inicio`}>
           <BrandHorizontal className="h-8 w-auto sm:h-11" />
         </Link>
 
 
 
-        <div className="hidden items-center gap-6 xl:flex">
+        <div className="hidden items-center gap-4 xl:flex 2xl:gap-6">
           <HeaderNav onHome={onHome} />
           <div className="flex items-center gap-3">
             <AuthNavStatus />

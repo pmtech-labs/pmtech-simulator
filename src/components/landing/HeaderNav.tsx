@@ -151,7 +151,7 @@ function Dropdown({ group, onHome }: { group: NavGroup; onHome: boolean }) {
 
 export function HeaderNav({ onHome }: { onHome: boolean }) {
   return (
-    <nav className="flex items-center gap-5 text-[13px] font-medium text-muted-foreground 2xl:gap-7">
+    <nav className="flex items-center gap-4 text-[13px] font-medium text-muted-foreground 2xl:gap-7">
       {GROUPS.map((g) => (
         <Dropdown key={g.label} group={g} onHome={onHome} />
       ))}
