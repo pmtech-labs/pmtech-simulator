@@ -27,7 +27,7 @@ export function AboutUs() {
           />
           <div className="mt-4 text-center sm:text-left">
             <p className="font-display text-base font-bold">Isaac López Pena</p>
-            <p className="mt-1 inline-block rounded-full bg-accent/10 px-3 py-1 text-xs font-semibold text-accent">
+            <p className="mt-1 inline-block rounded-full bg-accent/10 px-3 py-1 text-xs font-semibold text-accent-ink">
               PMP® · PMO-CP® · PSM® · CSM®
             </p>
             <p className="mt-2 text-xs text-muted-foreground">Liderazgo académico y técnico del equipo</p>
@@ -36,7 +36,7 @@ export function AboutUs() {
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Perfil de LinkedIn de Isaac López Pena"
-              className="mt-3 inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#0A66C2]/10 px-3 py-1.5 text-xs font-semibold text-[#0A66C2] transition-colors hover:bg-[#0A66C2]/20 sm:justify-start"
+              className="mt-3 inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#0A66C2]/10 px-3 py-1.5 text-xs font-semibold text-[#0A66C2] transition-colors dark:text-[#70B5F9] hover:bg-[#0A66C2]/20 sm:justify-start"
             >
               <Linkedin className="h-4 w-4" />
               LinkedIn
@@ -77,7 +77,7 @@ export function AboutUs() {
       <dl className="mt-10 grid grid-cols-2 gap-4 rounded-2xl border border-border bg-card p-6 shadow-lift sm:grid-cols-4">
         {STATS.map((s) => (
           <div key={s.label} className="text-center">
-            <dt className="font-display text-2xl font-bold text-accent sm:text-3xl">{s.value}</dt>
+            <dt className="font-display text-2xl font-bold text-accent-ink sm:text-3xl">{s.value}</dt>
             <dd className="mt-1 text-xs leading-snug text-muted-foreground">{s.label}</dd>
           </div>
         ))}

@@ -53,11 +53,11 @@ export function SchoolShell({
       <aside className="border-b border-border bg-sidebar lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-60 lg:shrink-0 lg:flex-col lg:border-b-0 lg:border-r">
         <div className="px-4 py-4">
           {brand?.logo_url && <SchoolBrand branding={brand} onDark className="mb-3 h-9" />}
-          <p className="text-[11px] font-semibold uppercase tracking-wide text-sidebar-foreground/60">
+          <p className="text-[11px] font-semibold uppercase tracking-wide text-sidebar-foreground/70">
             Panel de escuela
           </p>
           <p className="truncate text-sm font-semibold text-sidebar-foreground">{schoolName}</p>
-          <p className="truncate text-[11px] text-sidebar-foreground/60">{schoolRoleLabel(current.role)}</p>
+          <p className="truncate text-[11px] text-sidebar-foreground/70">{schoolRoleLabel(current.role)}</p>
         </div>
 
         {memberships.length > 1 && (
@@ -105,7 +105,7 @@ export function SchoolShell({
           >
             <ArrowLeft className="h-4 w-4" /> Volver al simulador
           </Link>
-          <PoweredBy className="mt-2 px-3 text-sidebar-foreground/60" />
+          <PoweredBy className="mt-2 px-3 text-sidebar-foreground/70" />
         </div>
       </aside>
 

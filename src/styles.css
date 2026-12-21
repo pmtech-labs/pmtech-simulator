@@ -64,7 +64,9 @@
   --shadow-lift: 0 1px 1px oklch(0.2 0.04 260 / 0.04);
 }
 
-:root {
+/* .theme-light fuerza el tema claro en un bloque (p. ej. la vista previa de marca). */
+:root,
+.theme-light {
   --radius: 0.5rem;
   --background: oklch(0.985 0.004 259);
   --foreground: oklch(0.22 0.04 259);
@@ -82,7 +84,7 @@
   --accent-foreground: oklch(0.28 0.08 50);
   /* Tinta de acento para texto sobre fondos claros (la marca de escuela la recalcula). */
   --accent-ink: oklch(0.28 0.08 50);
-  --destructive: oklch(0.55 0.19 26);
+  --destructive: oklch(0.52 0.19 26);
   --destructive-foreground: oklch(0.98 0.005 250);
   --success: oklch(0.5 0.13 155);
   --success-foreground: oklch(0.98 0.005 250);
@@ -117,7 +119,9 @@
   --card-foreground: oklch(0.96 0.006 259);
   --popover: oklch(0.22 0.035 259);
   --popover-foreground: oklch(0.96 0.006 259);
-  --primary: oklch(0.54 0.16 259);
+  /* Oscuro: el principal admite texto blanco (AA); como texto se usa --primary-ink. */
+  --primary: oklch(0.47 0.17 259);
+  --primary-ink: oklch(0.76 0.12 259);
   --primary-foreground: oklch(0.99 0.004 259);
   --secondary: oklch(0.27 0.04 259);
   --secondary-foreground: oklch(0.96 0.006 259);
@@ -125,9 +129,10 @@
   --muted-foreground: oklch(0.73 0.025 259);
   --accent: oklch(0.78 0.15 50);
   --accent-foreground: oklch(0.24 0.07 50);
-  --accent-ink: oklch(0.24 0.07 50);
-  --destructive: oklch(0.65 0.19 25);
-  --destructive-foreground: oklch(0.98 0.005 250);
+  /* En oscuro la tinta de acento es clara: se usa sobre fondos oscuros. */
+  --accent-ink: oklch(0.86 0.11 55);
+  --destructive: oklch(0.72 0.17 25);
+  --destructive-foreground: oklch(0.18 0.03 25);
   --success: oklch(0.68 0.14 155);
   --success-foreground: oklch(0.18 0.03 155);
   --success-soft: oklch(0.28 0.05 155);
@@ -142,7 +147,7 @@
   --business: oklch(0.78 0.14 50);
   --border: oklch(1 0 0 / 12%);
   --input: oklch(1 0 0 / 16%);
-  --ring: oklch(0.54 0.16 259);
+  --ring: oklch(0.68 0.14 259);
   --sidebar: oklch(0.22 0.05 259);
   --sidebar-foreground: oklch(0.92 0.012 259);
   --sidebar-primary: oklch(0.78 0.15 50);
@@ -154,9 +159,23 @@
 }
 
 
+/* En oscuro, el principal como texto usa una tinta clara para mantener el contraste AA. */
+.dark .text-primary:not(.theme-light *):not(.bg-primary-foreground):not(.bg-white),
+.dark .hover\:text-primary:hover:not(.theme-light *) {
+  color: var(--primary-ink);
+}
+
 @layer base {
   * {
     border-color: var(--color-border);
+  }
+
+  /* Foco visible por defecto: anillo de dos tonos, legible sobre fondos claros y oscuros.
+     Los componentes con su propio anillo (outline-hidden + ring) lo sustituyen. */
+  :focus-visible {
+    outline: 2px solid var(--color-ring);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px var(--color-background);
   }
 
   body {

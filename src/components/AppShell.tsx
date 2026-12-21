@@ -147,7 +147,7 @@ function SidebarInner({
           <PlayCircle className="h-4 w-4 shrink-0 text-sidebar-primary" />
           <span className="min-w-0">
             <span className="block truncate">Reanudar simulación</span>
-            <span className="block truncate text-[11px] font-normal text-sidebar-foreground/60">
+            <span className="block truncate text-[11px] font-normal text-sidebar-foreground/70">
               {resume.answered} de {resume.total} respondidas
             </span>
           </span>
@@ -164,13 +164,13 @@ function SidebarInner({
             <ShieldCheck className="h-4 w-4 text-sidebar-primary" />
             <span className="text-xs font-semibold">{user?.planName ?? "Cargando…"}</span>
           </div>
-          <p className="mt-1 text-[11px] leading-relaxed text-sidebar-foreground/60">
+          <p className="mt-1 text-[11px] leading-relaxed text-sidebar-foreground/70">
             {user?.expiresAt
               ? `${user.monthsRemaining} meses restantes · vence el ${user.expiresAt}`
               : "Sin licencia activa"}
           </p>
         </div>
-        <PoweredBy className="px-1 text-sidebar-foreground/60" />
+        <PoweredBy className="px-1 text-sidebar-foreground/70" />
       </div>
     </div>
 

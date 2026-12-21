@@ -172,7 +172,7 @@ function PartnersPage() {
           </span>
           <h1 className="mt-5 font-display text-3xl font-bold leading-tight sm:text-5xl">
             Sube la tasa de aprobados de tus alumnos{" "}
-            <span className="text-accent">con el simulador PMP® que nadie más tiene</span>
+            <span className="text-accent-ink">con el simulador PMP® que nadie más tiene</span>
           </h1>
           <p className="mt-5 text-base leading-relaxed text-muted-foreground sm:text-lg">
             Un contrato anual con plazas de alumno para el único simulador en español construido
@@ -206,7 +206,7 @@ function PartnersPage() {
             { k: "100 %", v: "alineado al ECO 2026" },
           ].map((s) => (
             <div key={s.v} className="rounded-xl border border-border bg-card p-4 text-center">
-              <dt className="font-display text-2xl font-bold text-accent">{s.k}</dt>
+              <dt className="font-display text-2xl font-bold text-accent-ink">{s.k}</dt>
               <dd className="mt-1 text-[11px] leading-snug text-muted-foreground">{s.v}</dd>
             </div>
           ))}
@@ -273,7 +273,7 @@ function PartnersPage() {
         <div className="mt-10 grid gap-6 sm:grid-cols-3">
           {PASOS.map((p) => (
             <div key={p.n} className="rounded-2xl border border-border bg-card p-6">
-              <span className="font-display text-3xl font-bold text-accent/40">{p.n}</span>
+              <span className="font-display text-3xl font-bold text-accent-ink/70">{p.n}</span>
               <h3 className="mt-3 text-base font-semibold">{p.title}</h3>
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{p.body}</p>
             </div>
