@@ -7,7 +7,7 @@ const TEAM = [
   {
     name: "Isaac López Pena",
     photo: "/equipo/isaac-lopez-pena.jpeg",
-    role: "Liderazgo académico y técnico del equipo",
+    role: "Dirección académica",
     linkedin: "https://www.linkedin.com/in/isaaclopezpena/",
   },
   {
