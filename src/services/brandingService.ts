@@ -1,7 +1,7 @@
 import { queryOptions } from "@tanstack/react-query";
 
 import { supabase } from "@/integrations/supabase/client";
-import type { SchoolBranding } from "@/lib/branding";
+import { withBrandingTimeout, type SchoolBranding } from "@/lib/branding";
 
 /**
  * Lectura de la marca de una escuela (RPC públicas). La edición está en
@@ -66,9 +66,11 @@ const STALE_MS = 5 * 60_000;
 export function publicBrandingQuery(lookup: BrandingLookup) {
   return queryOptions({
     queryKey: ["branding", "public", "host" in lookup ? `host:${lookup.host}` : `slug:${lookup.slug}`],
-    queryFn: () => getPublicSchoolBranding(lookup),
+    queryFn: () => withBrandingTimeout(getPublicSchoolBranding(lookup)),
     staleTime: STALE_MS,
-    retry: 1,
+    // El propio límite de 8 segundos ya ofrece un acceso alternativo; reintentar
+    // aquí duplicaría la espera y prolongaría el esqueleto innecesariamente.
+    retry: false,
   });
 }
 

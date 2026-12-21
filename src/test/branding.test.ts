@@ -11,6 +11,8 @@ import {
   normalizeSubdomain,
   readableOn,
   slugFromPath,
+  withBrandingTimeout,
+  PUBLIC_BRANDING_TIMEOUT_MS,
 } from "../lib/branding";
 
 test("a school host is any *.glacimonto.com other than the platform's own", () => {
@@ -98,4 +100,16 @@ test("the tab title carries the school name instead of ours", () => {
   assert.equal(brandedTitle("Panel de escuela · Top PM Simulator", "Academia Norte"), "Panel de escuela · Academia Norte");
   assert.equal(brandedTitle("Iniciar sesión", "Academia Norte"), "Iniciar sesión · Academia Norte");
   assert.equal(brandedTitle("Panel · Academia Norte", "Academia Norte"), "Panel · Academia Norte");
+});
+
+test("public branding resolves immediately when the response arrives", async () => {
+  assert.equal(await withBrandingTimeout(Promise.resolve("marca")), "marca");
+});
+
+test("public branding gives up after eight seconds instead of loading forever", async () => {
+  assert.equal(PUBLIC_BRANDING_TIMEOUT_MS, 8_000);
+  await assert.rejects(
+    withBrandingTimeout(new Promise<never>(() => {}), 5),
+    /tiempo máximo/,
+  );
 });

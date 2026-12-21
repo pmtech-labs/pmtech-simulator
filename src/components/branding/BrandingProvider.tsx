@@ -74,12 +74,14 @@ export function BrandingProvider({ children }: { children: ReactNode }) {
   const mineQuery = useQuery({ ...myBrandingQuery(userId ?? ""), enabled: Boolean(userId) });
 
   const fresh = source === "session" ? mineQuery.data : source ? publicQuery.data : undefined;
+  const freshFailed = source === "session" ? mineQuery.isError : source ? publicQuery.isError : false;
   // Mientras se comprueba la sesión, se mantiene la última marca de usuario guardada.
   const sessionPending = host !== null && !schoolHost && !slug && authLoading;
 
   let resolved: SchoolBranding | null = null;
   let resolvedSource = source;
   if (fresh !== undefined) resolved = fresh;
+  else if (freshFailed) resolved = null;
   else if (cached && key && cached.key === key) resolved = cached.branding;
   else if (cached && sessionPending && cached.key.startsWith("user:")) {
     resolved = cached.branding;
@@ -89,8 +91,9 @@ export function BrandingProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (host === null) return;
     if (key && fresh !== undefined) writeCache(fresh ? { key, branding: fresh } : null);
+    else if (key && freshFailed) writeCache(null);
     else if (!key && !sessionPending) writeCache(null);
-  }, [host, key, fresh, sessionPending]);
+  }, [host, key, fresh, freshFailed, sessionPending]);
 
   const branding = resolved && brandingAppliesTo(pathname, resolvedSource) ? resolved : null;
   const primary = branding?.primary_color ?? null;

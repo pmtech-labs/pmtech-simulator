@@ -26,6 +26,25 @@ const RESERVED_SUBDOMAINS = new Set(["www", "toppmsimulator"]);
 export const LOGO_MAX_BYTES = 512 * 1024;
 export const LOGO_TYPES = ["image/png", "image/jpeg", "image/webp"] as const;
 export const DISPLAY_NAME_MAX = 60;
+export const PUBLIC_BRANDING_TIMEOUT_MS = 8_000;
+
+/** Limita la espera de la marca pública sin bloquear el resto de la aplicación. */
+export async function withBrandingTimeout<T>(
+  promise: PromiseLike<T>,
+  timeoutMs = PUBLIC_BRANDING_TIMEOUT_MS,
+): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      Promise.resolve(promise),
+      new Promise<never>((_, reject) => {
+        timer = setTimeout(() => reject(new Error("La consulta de marca ha superado el tiempo máximo.")), timeoutMs);
+      }),
+    ]);
+  } finally {
+    if (timer !== undefined) clearTimeout(timer);
+  }
+}
 
 /** Nombre que ve el alumno: el nombre visible o, si no hay, el de la escuela. */
 export function brandName(branding: Pick<SchoolBranding, "display_name" | "name">): string {
