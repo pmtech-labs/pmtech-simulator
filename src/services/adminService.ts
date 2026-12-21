@@ -580,6 +580,12 @@ export interface AdminSchoolOrganization {
   /** `null` = la del tramo. */
   monthly_improve_quota?: number | null;
   monthly_import_quota?: number | null;
+  /** Marca blanca (solo lectura en la ficha) y subdominio propio (tramo Pro). */
+  display_name?: string | null;
+  logo_url?: string | null;
+  primary_color?: string | null;
+  accent_color?: string | null;
+  subdomain?: string | null;
 }
 
 export interface AdminSchoolContract {
@@ -650,6 +656,8 @@ export type SchoolAction =
       /** `null` = usar la cuota del tramo. */
       monthly_improve_quota?: number | null;
       monthly_import_quota?: number | null;
+      /** Etiqueta sin `.glacimonto.com`; `null` lo quita. Solo en el tramo Pro. */
+      subdomain?: string | null;
     };
 
 export interface SchoolActionResult {

@@ -178,9 +178,9 @@ function ProfilePage() {
               {user.plan === "free" ? (
                 <div className="rounded-xl border border-accent bg-warning-soft/50 px-3 py-2.5">
                   <div className="flex items-center gap-3">
-                    <ShieldCheck className="h-4 w-4 shrink-0 text-accent-foreground" />
+                    <ShieldCheck className="h-4 w-4 shrink-0 text-accent-ink" />
                     <div className="min-w-0">
-                      <p className="text-[11px] text-accent-foreground">Plan activo</p>
+                      <p className="text-[11px] text-accent-ink">Plan activo</p>
                       <p className="truncate text-sm font-medium">Plan gratuito</p>
                     </div>
                   </div>
@@ -292,7 +292,7 @@ function ProfilePage() {
                       </p>
                     </div>
                     {active && (
-                      <span className="shrink-0 rounded-full bg-warning-soft px-2.5 py-1 text-[11px] font-semibold text-accent-foreground">
+                      <span className="shrink-0 rounded-full bg-warning-soft px-2.5 py-1 text-[11px] font-semibold text-accent-ink">
                         Activa
                       </span>
                     )}
@@ -300,7 +300,7 @@ function ProfilePage() {
                   <p className="num mt-3 font-display text-3xl font-bold">
                     {p.price.toFixed(2).replace(".", ",")} €
                     {p.regularPrice ? (
-                      <sup className="ml-0.5 text-base font-bold text-accent-foreground">*</sup>
+                      <sup className="ml-0.5 text-base font-bold text-accent-ink">*</sup>
                     ) : null}
                   </p>
                   <ul className="mt-4 flex-1 space-y-2">

@@ -13,7 +13,7 @@ import type { DomainCode } from "@/types/exam";
 
 const PRIORITY_STYLES: Record<"alta" | "media" | "baja", string> = {
   alta: "bg-destructive/10 text-destructive",
-  media: "bg-warning-soft text-accent-foreground",
+  media: "bg-warning-soft text-accent-ink",
   baja: "bg-secondary text-secondary-foreground",
 };
 

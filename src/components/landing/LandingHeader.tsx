@@ -6,6 +6,8 @@ import { BrandHorizontal } from "@/components/BrandLogo";
 import { AuthNavStatus } from "@/components/AuthNavStatus";
 import { TryFreeButton } from "@/components/TryFreeButton";
 import { HeaderNav, MobileNav } from "@/components/landing/HeaderNav";
+import { useBranding } from "@/hooks/useBranding";
+import { brandName, PLATFORM_NAME } from "@/lib/branding";
 
 /**
  * Cabecera unificada para la home y las landings de marketing.
@@ -13,10 +15,11 @@ import { HeaderNav, MobileNav } from "@/components/landing/HeaderNav";
  */
 export function LandingHeader({ onHome = false }: { onHome?: boolean }) {
   const [open, setOpen] = useState(false);
+  const { branding } = useBranding();
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-card/90 backdrop-blur">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-6 px-4 py-3 sm:px-8 lg:px-10">
-        <Link to="/" className="flex shrink-0 items-center lg:mr-4" aria-label="Top PM Simulator, inicio">
+        <Link to="/" className="flex shrink-0 items-center lg:mr-4" aria-label={`${branding ? brandName(branding) : PLATFORM_NAME}, inicio`}>
           <BrandHorizontal className="h-10 w-auto sm:h-11" />
         </Link>
 

@@ -51,7 +51,7 @@ export function DistractorAnalytics({ items }: { items: AnalyticsItem[] }) {
                 {l.chosenCorrect} acierto(s) · {l.chosenWrong} fallo(s) · {errorRate}% de error
               </p>
               {l.missedCorrect > 0 && (
-                <p className="num mt-1 text-xs text-accent-foreground">
+                <p className="num mt-1 text-xs text-accent-ink">
                   Era correcta {l.missedCorrect} vez/veces y no la marcaste
                 </p>
               )}

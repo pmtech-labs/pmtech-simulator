@@ -21,7 +21,7 @@ interface ComparisonMatrixProps {
 }
 
 const VERDICT_STYLES: Record<ComparisonVerdict, string> = {
-  yes: "bg-accent/15 text-accent-foreground/90 border-accent/40",
+  yes: "bg-accent/15 text-accent-ink/90 border-accent/40",
   partial: "bg-secondary text-muted-foreground border-border",
   no: "bg-destructive/10 text-destructive border-destructive/30",
 };

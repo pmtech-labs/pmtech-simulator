@@ -110,7 +110,7 @@ export function SchoolQuestionDialog({
             </div>
 
             {importConcerns.length > 0 && (
-              <div className="rounded-md border border-warning/40 bg-warning-soft p-3 text-accent-foreground">
+              <div className="rounded-md border border-warning/40 bg-warning-soft p-3 text-accent-ink">
                 <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase">
                   <AlertTriangle className="h-3.5 w-3.5" /> Observaciones al importar
                 </p>

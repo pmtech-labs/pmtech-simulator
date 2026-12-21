@@ -1,3 +1,5 @@
+import { SchoolBrand } from "@/components/branding/SchoolBrand";
+import { useBranding } from "@/hooks/useBranding";
 import { cn } from "@/lib/utils";
 
 import markColor from "@/assets/brand-mark-color.png.asset.json";
@@ -8,6 +10,8 @@ import verticalColor from "@/assets/glacimonto-logo.png.asset.json";
 import verticalWhite from "@/assets/brand-logo-white.png.asset.json";
 
 /**
+ * Con marca de escuela, estos logos muestran el logo y el nombre de la escuela.
+ *
  * Logo vertical/cuadrado (oso + GLACIMONTO + TOP PM SIMULATOR apilados).
  * Pensado para el footer, donde hay más espacio vertical que horizontal.
  */
@@ -18,7 +22,9 @@ export function BrandVertical({
   tone?: BrandTone;
   className?: string;
 }) {
+  const { branding } = useBranding();
   const base = "h-full w-auto object-contain";
+  if (branding) return <SchoolBrand branding={branding} onDark={tone === "onDark"} className={className} />;
   return (
     <span className={cn("inline-block shrink-0", className)}>
       {tone !== "onDark" && (
@@ -50,7 +56,9 @@ export function BrandHorizontal({
   tone?: BrandTone;
   className?: string;
 }) {
+  const { branding } = useBranding();
   const base = "h-full w-auto object-contain";
+  if (branding) return <SchoolBrand branding={branding} onDark={tone === "onDark"} className={className} />;
   return (
     <span className={cn("inline-block shrink-0", className)}>
       {tone !== "onDark" && (
@@ -124,6 +132,16 @@ export function BrandLockup({
   subtitle?: string | null;
   className?: string;
 }) {
+  const { branding } = useBranding();
+  if (branding) {
+    return (
+      <SchoolBrand
+        branding={branding}
+        onDark={tone === "onDark"}
+        className={cn(size === "sm" ? "h-7" : size === "lg" ? "h-11" : "h-9", className)}
+      />
+    );
+  }
   const markSize = size === "sm" ? "h-7 w-auto" : size === "lg" ? "h-11 w-auto" : "h-9 w-auto";
   const titleSize = size === "lg" ? "text-base" : "text-sm";
   const muted =

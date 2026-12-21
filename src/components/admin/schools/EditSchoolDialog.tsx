@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { normalizeSubdomain, SCHOOL_DOMAIN_SUFFIX, subdomainLabel } from "@/lib/branding";
 import {
   patchAdminSchool,
   type AdminSchoolOrganization,
@@ -43,6 +44,7 @@ export function EditSchoolDialog({
   const [seats, setSeats] = useState("");
   const [improveQuota, setImproveQuota] = useState("");
   const [importQuota, setImportQuota] = useState("");
+  const [subdomain, setSubdomain] = useState("");
   const [validation, setValidation] = useState<string | null>(null);
 
   const update = useMutation({
@@ -59,6 +61,7 @@ export function EditSchoolDialog({
     setSeats(organization.seats_limit != null ? String(organization.seats_limit) : "");
     setImproveQuota(organization.monthly_improve_quota != null ? String(organization.monthly_improve_quota) : "");
     setImportQuota(organization.monthly_import_quota != null ? String(organization.monthly_import_quota) : "");
+    setSubdomain(subdomainLabel(organization.subdomain));
     setValidation(null);
     reset();
   }, [open, organization, reset]);
@@ -71,6 +74,7 @@ export function EditSchoolDialog({
       seats_limit?: number;
       monthly_improve_quota?: number | null;
       monthly_import_quota?: number | null;
+      subdomain?: string | null;
     } = {};
 
     const cleanName = name.trim();
@@ -110,6 +114,16 @@ export function EditSchoolDialog({
         return setValidation("La cuota mensual de importación debe ser un número entero o quedar vacía.");
       }
       changes.monthly_import_quota = n;
+    }
+
+    // Subdominio: vacío = quitarlo (se envía `null`).
+    const currentSubdomain = subdomainLabel(organization.subdomain);
+    if (subdomainLabel(subdomain) !== currentSubdomain) {
+      const label = subdomain.trim() === "" ? null : normalizeSubdomain(subdomain);
+      if (subdomain.trim() !== "" && label === null) {
+        return setValidation("El subdominio solo admite letras, números y guiones (sin espacios ni puntos).");
+      }
+      changes.subdomain = label;
     }
 
     setValidation(null);
@@ -175,6 +189,28 @@ export function EditSchoolDialog({
                 onChange={(e) => setImportQuota(e.target.value)}
               />
               <p className="text-xs text-muted-foreground">Vacío = la del tramo.</p>
+            </div>
+            <div className="space-y-1.5 sm:col-span-2">
+              <Label htmlFor="edit-school-subdomain">Subdominio</Label>
+              <div className="flex items-center">
+                <Input
+                  id="edit-school-subdomain"
+                  autoComplete="off"
+                  spellCheck={false}
+                  placeholder="nombre"
+                  className="min-w-0 rounded-r-none"
+                  aria-describedby="edit-school-subdomain-help"
+                  value={subdomain}
+                  onChange={(e) => setSubdomain(e.target.value)}
+                />
+                <span className="inline-flex h-9 shrink-0 items-center rounded-r-md border border-l-0 border-input bg-muted px-3 text-sm text-muted-foreground">
+                  {SCHOOL_DOMAIN_SUFFIX}
+                </span>
+              </div>
+              <p id="edit-school-subdomain-help" className="text-xs text-muted-foreground">
+                Rellénalo solo cuando el DNS, el dominio en Lovable y la URL de redirección de Supabase estén activos.
+                Vacío = sin subdominio.
+              </p>
             </div>
           </div>
           <FormError message={validation ?? (update.error ? update.error.message : null)} />

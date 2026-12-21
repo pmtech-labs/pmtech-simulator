@@ -75,7 +75,7 @@ function HistoryPage() {
               <span
                 className={cn(
                   "num rounded-md px-2 py-0.5 text-center text-sm font-semibold",
-                  e.score >= 70 ? "bg-success-soft text-success" : e.score >= 62 ? "bg-warning-soft text-accent-foreground" : "bg-danger-soft text-destructive",
+                  e.score >= 70 ? "bg-success-soft text-success" : e.score >= 62 ? "bg-warning-soft text-accent-ink" : "bg-danger-soft text-destructive",
                 )}
               >
                 {e.score}%

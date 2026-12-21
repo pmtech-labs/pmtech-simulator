@@ -6,7 +6,7 @@ export function PaymentStatusBadge({ status }: { status: string | null | undefin
   if (!status) return <span className="text-xs text-muted-foreground">—</span>;
   const tone =
     status === "pending"
-      ? "bg-warning-soft text-accent-foreground"
+      ? "bg-warning-soft text-accent-ink"
       : status === "paid"
         ? "bg-success-soft text-success"
         : "bg-muted text-muted-foreground";

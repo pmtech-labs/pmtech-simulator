@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils";
 const TOKEN_BG: Record<DomainLevelCode, string> = {
   solid: "bg-success/15 text-success",
   progress: "bg-warning/15 text-warning",
-  reinforce: "bg-accent/15 text-accent-foreground",
+  reinforce: "bg-accent/15 text-accent-ink",
   critical: "bg-destructive/15 text-destructive",
 };
 

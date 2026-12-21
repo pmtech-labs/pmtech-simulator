@@ -500,7 +500,7 @@ function UnitForm({
             <span className="num text-muted-foreground">({form.taskIds.length})</span>
           </p>
           {!form.taskIds.length && (
-            <p className="mt-1 flex items-center gap-1.5 text-[11px] text-accent-foreground">
+            <p className="mt-1 flex items-center gap-1.5 text-[11px] text-accent-ink">
               <AlertTriangle className="h-3 w-3" /> Sin tareas mapeadas no podrás publicar la unidad.
             </p>
           )}

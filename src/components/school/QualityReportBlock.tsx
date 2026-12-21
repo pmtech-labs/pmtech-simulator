@@ -11,8 +11,8 @@ const SEVERITY: Record<string, { label: string; className: string }> = {
   error: { label: "Grave", className: "text-destructive" },
   high: { label: "Grave", className: "text-destructive" },
   critical: { label: "Grave", className: "text-destructive" },
-  warning: { label: "Aviso", className: "text-accent-foreground" },
-  medium: { label: "Aviso", className: "text-accent-foreground" },
+  warning: { label: "Aviso", className: "text-accent-ink" },
+  medium: { label: "Aviso", className: "text-accent-ink" },
   info: { label: "Nota", className: "text-muted-foreground" },
   low: { label: "Nota", className: "text-muted-foreground" },
 };

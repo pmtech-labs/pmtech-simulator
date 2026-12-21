@@ -111,7 +111,7 @@ export function FlagButton({ flagged, onToggle }: { flagged: boolean; onToggle: 
       className={cn(
         "inline-flex items-center gap-2 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors",
         flagged
-          ? "border-accent bg-warning-soft text-accent-foreground"
+          ? "border-accent bg-warning-soft text-accent-ink"
           : "border-border bg-card text-muted-foreground hover:bg-secondary",
       )}
     >

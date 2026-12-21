@@ -12,10 +12,13 @@ import type { ImportItem } from "@/lib/schoolImport";
 
 export class SchoolApiError extends Error {
   status: number | null;
-  constructor(message: string, status: number | null) {
+  /** Cuerpo JSON de la respuesta de error, si lo había (p. ej. `suggestion`). */
+  details: Record<string, unknown> | null;
+  constructor(message: string, status: number | null, details: Record<string, unknown> | null = null) {
     super(message);
     this.name = "SchoolApiError";
     this.status = status;
+    this.details = details;
   }
 }
 
@@ -62,6 +65,15 @@ function extractMessage(text: string): string | null {
   }
 }
 
+function parseDetails(text: string): Record<string, unknown> | null {
+  try {
+    const parsed: unknown = JSON.parse(text);
+    return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? (parsed as Record<string, unknown>) : null;
+  } catch {
+    return null;
+  }
+}
+
 async function callSchool<T>(
   name: string,
   orgId: string,
@@ -82,16 +94,19 @@ async function callSchool<T>(
   if (error) {
     let message = error.message;
     let status: number | null = null;
+    let details: Record<string, unknown> | null = null;
     const ctx = (error as { context?: unknown }).context;
     if (ctx instanceof Response) {
       status = ctx.status;
       try {
-        message = extractMessage(await ctx.text()) ?? message;
+        const text = await ctx.text();
+        message = extractMessage(text) ?? message;
+        details = parseDetails(text);
       } catch {
         /* nos quedamos con el mensaje original */
       }
     }
-    throw new SchoolApiError(message || "Error al contactar con el servidor", status);
+    throw new SchoolApiError(message || "Error al contactar con el servidor", status, details);
   }
   return data as T;
 }
@@ -649,4 +664,89 @@ export async function listSchoolEcoCatalog(): Promise<{ domains: SchoolEcoDomain
   if (domains.error) throw new SchoolApiError(domains.error.message, null);
   if (tasks.error) throw new SchoolApiError(tasks.error.message, null);
   return { domains: domains.data ?? [], tasks: tasks.data ?? [] };
+}
+
+/* ---------------------------------- Marca ---------------------------------- */
+
+export interface SchoolBrandingSettings {
+  org_id: string;
+  name: string;
+  slug: string;
+  display_name: string | null;
+  logo_url: string | null;
+  primary_color: string | null;
+  primary_foreground: string | null;
+  accent_color: string | null;
+  accent_foreground: string | null;
+  updated_at: string | null;
+  access_url: string | null;
+  subdomain: string | null;
+  subdomain_url: string | null;
+  plan_allows_subdomain: boolean;
+}
+
+export type SchoolBrandingPatch =
+  | { display_name?: string | null; primary_color?: string | null; accent_color?: string | null }
+  | { reset: true }
+  | { remove_logo: true };
+
+function brandText(value: unknown): string | null {
+  return typeof value === "string" && value.trim() ? value : null;
+}
+
+function toBrandingSettings(orgId: string, value: unknown): SchoolBrandingSettings {
+  const outer = asRecord(value);
+  const obj = asRecord(outer["branding"] ?? outer);
+  return {
+    org_id: brandText(obj["org_id"]) ?? orgId,
+    name: brandText(obj["name"]) ?? "",
+    slug: brandText(obj["slug"]) ?? "",
+    display_name: brandText(obj["display_name"]),
+    logo_url: brandText(obj["logo_url"]),
+    primary_color: brandText(obj["primary_color"]),
+    primary_foreground: brandText(obj["primary_foreground"]),
+    accent_color: brandText(obj["accent_color"]),
+    accent_foreground: brandText(obj["accent_foreground"]),
+    updated_at: brandText(obj["updated_at"]),
+    access_url: brandText(obj["access_url"]),
+    subdomain: brandText(obj["subdomain"]),
+    subdomain_url: brandText(obj["subdomain_url"]),
+    plan_allows_subdomain: obj["plan_allows_subdomain"] === true,
+  };
+}
+
+export async function getSchoolBranding(orgId: string): Promise<SchoolBrandingSettings> {
+  return toBrandingSettings(orgId, await callSchool<unknown>("school_branding", orgId));
+}
+
+/** Guarda nombre visible y colores, vuelve a la marca por defecto o quita el logo. */
+export async function patchSchoolBranding(orgId: string, patch: SchoolBrandingPatch): Promise<void> {
+  await callSchool<unknown>("school_branding", orgId, { method: "PATCH", body: patch });
+}
+
+function fileToBase64(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new SchoolApiError("No se ha podido leer el fichero.", null));
+    reader.onload = () => {
+      const result = typeof reader.result === "string" ? reader.result : "";
+      resolve(result.slice(result.indexOf(",") + 1));
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+/** Sube el logo de la escuela (PNG, JPEG o WebP, máximo 512 KB). */
+export async function uploadSchoolLogo(orgId: string, file: File): Promise<void> {
+  await callSchool<unknown>("school_branding", orgId, {
+    method: "POST",
+    body: { filename: file.name, content_type: file.type, data_base64: await fileToBase64(file) },
+  });
+}
+
+/** Color alternativo que propone el backend cuando el principal no tiene contraste AA (422). */
+export function brandingSuggestion(error: unknown): string | null {
+  if (!(error instanceof SchoolApiError) || error.status !== 422) return null;
+  const suggestion = error.details?.["suggestion"];
+  return typeof suggestion === "string" && suggestion.trim() ? suggestion : null;
 }

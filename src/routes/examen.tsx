@@ -242,7 +242,7 @@ function ExamPage() {
   return (
     <>
       {import.meta.env.DEV && (
-        <p className="bg-warning-soft px-4 py-1.5 text-center text-[11px] text-accent-foreground">
+        <p className="bg-warning-soft px-4 py-1.5 text-center text-[11px] text-accent-ink">
           Entorno de pruebas: el banco de preguntas está en construcción, la variedad de ítems aún
           es limitada.
         </p>
@@ -1183,7 +1183,7 @@ function ExamRunner({ session, resume }: { session: ExamSession; resume?: ExamPr
           disabled={!flaggedInSection && !onlyFlagged}
           className={cn(
             "inline-flex w-full items-center gap-2 rounded-lg border px-2.5 py-1.5 text-xs font-medium disabled:opacity-40",
-            onlyFlagged ? "border-accent bg-warning-soft text-accent-foreground" : "border-border",
+            onlyFlagged ? "border-accent bg-warning-soft text-accent-ink" : "border-border",
           )}
         >
           <Flag className="h-3.5 w-3.5" />
@@ -1356,7 +1356,7 @@ function Results({
           )}
 
           {summary.interpretationNote && (
-            <p className="mt-4 flex items-start gap-2 rounded-lg border border-accent bg-warning-soft p-3 text-left text-xs leading-relaxed text-accent-foreground">
+            <p className="mt-4 flex items-start gap-2 rounded-lg border border-accent bg-warning-soft p-3 text-left text-xs leading-relaxed text-accent-ink">
               <Info className="mt-0.5 h-4 w-4 shrink-0" />
               {summary.interpretationNote}
             </p>
@@ -1364,10 +1364,10 @@ function Results({
 
           {summary.capstoneDiploma && (
             <div className="mt-4 rounded-2xl border-2 border-accent bg-gradient-to-br from-accent/20 to-warning-soft p-5 text-left shadow-panel">
-              <p className="font-display text-lg font-bold text-accent-foreground">
+              <p className="font-display text-lg font-bold text-accent-ink">
                 🏆 ¡Programa completo!
               </p>
-              <p className="mt-1 text-sm leading-relaxed text-accent-foreground">
+              <p className="mt-1 text-sm leading-relaxed text-accent-ink">
                 Has aprobado todas las lecciones del temario y completado un simulacro completo con
                 buen desempeño.
               </p>

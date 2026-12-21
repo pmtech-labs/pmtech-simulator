@@ -19,6 +19,7 @@ import {
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 
 import { BrandHorizontal } from "@/components/BrandLogo";
+import { PoweredBy } from "@/components/branding/PoweredBy";
 import { useCurrentUser } from "@/hooks/useCandidateData";
 import { useSchoolMemberships } from "@/hooks/useSchoolMemberships";
 import { signOutCandidate } from "@/services/authService";
@@ -127,7 +128,7 @@ function SidebarInner({
   const { isStaff } = useSchoolMemberships();
   return (
     <div className="flex h-full flex-col gap-6 bg-sidebar p-4">
-      <div className="flex items-center px-1">
+      <div className="flex min-w-0 items-center px-1">
         <BrandHorizontal tone="onDark" className="h-9 w-auto" />
       </div>
 
@@ -169,6 +170,7 @@ function SidebarInner({
               : "Sin licencia activa"}
           </p>
         </div>
+        <PoweredBy className="px-1 text-sidebar-foreground/60" />
       </div>
     </div>
 
@@ -308,8 +310,8 @@ export function AppShell({
                 )}
 
                 <div className="hidden items-center gap-2 rounded-full border border-border bg-warning-soft px-3 py-1 md:flex">
-                  <ShieldCheck className="h-3.5 w-3.5 text-accent-foreground" />
-                  <span className="text-[11px] font-semibold text-accent-foreground">
+                  <ShieldCheck className="h-3.5 w-3.5 text-accent-ink" />
+                  <span className="text-[11px] font-semibold text-accent-ink">
                     {user?.planName ?? "Cargando…"}
                     {user?.expiresAt ? ` · ${user.monthsRemaining} meses restantes` : ""}
                   </span>
@@ -333,6 +335,7 @@ export function AppShell({
           <main className="flex-1 px-4 py-6 sm:px-6 lg:px-8">{children}</main>
 
           <footer className="border-t border-border px-4 py-4 text-[11px] leading-relaxed text-muted-foreground sm:px-6 lg:px-8">
+            <PoweredBy className="mb-1 font-semibold" />
             Top PM Simulator es un producto independiente. No está afiliado, avalado ni patrocinado
             por el Project Management Institute (PMI®). PMP® y PMBOK® son marcas registradas del PMI®.
           </footer>

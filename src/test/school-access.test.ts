@@ -10,7 +10,7 @@ test("only school admins and reviewers can enter the school panel", () => {
 });
 
 test("reviewers only see Revisión, admins see every section", () => {
-  for (const s of ["resumen", "generar", "revision", "alumnos", "importar"] as const) {
+  for (const s of ["resumen", "generar", "revision", "alumnos", "importar", "marca"] as const) {
     assert.equal(canAccessSection("school_admin", s), true);
     assert.equal(canAccessSection("school_reviewer", s), s === "revision");
     assert.equal(canAccessSection("student", s), false);

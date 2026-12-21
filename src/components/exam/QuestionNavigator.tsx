@@ -53,7 +53,7 @@ export function QuestionNavigator({
                 {closed ? (
                   <span className="text-[10px] font-normal">Cerrada</span>
                 ) : section === activeSection ? (
-                  <span className="text-[10px] font-normal text-accent-foreground">En curso</span>
+                  <span className="text-[10px] font-normal text-accent-ink">En curso</span>
                 ) : (
                   <span className="text-[10px] font-normal">Bloqueada</span>
                 )}

@@ -183,7 +183,7 @@ function SchoolMembersPage() {
                 <td className="px-3 py-2">
                   <span className="break-all">{m.email ?? "—"}</span>
                   {m.pending_invite && (
-                    <span className="ml-2 inline-flex whitespace-nowrap rounded-full bg-warning-soft px-2 py-0.5 text-[11px] font-semibold text-accent-foreground">
+                    <span className="ml-2 inline-flex whitespace-nowrap rounded-full bg-warning-soft px-2 py-0.5 text-[11px] font-semibold text-accent-ink">
                       Invitación pendiente
                     </span>
                   )}

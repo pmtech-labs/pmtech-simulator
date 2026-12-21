@@ -34,6 +34,7 @@ import {
   orgStatusLabel,
 } from "@/lib/schoolContract";
 import { formatDateTime, schoolRoleLabel } from "@/lib/schoolFormat";
+import { SCHOOL_DOMAIN_SUFFIX, subdomainLabel } from "@/lib/branding";
 import { cn } from "@/lib/utils";
 import {
   getAdminSchool,
@@ -64,6 +65,16 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
       <dt className="text-xs font-medium text-muted-foreground">{label}</dt>
       <dd className="mt-0.5 break-words text-sm font-medium">{children}</dd>
     </div>
+  );
+}
+
+function ColorValue({ value }: { value: string | null | undefined }) {
+  if (!value) return <>Por defecto</>;
+  return (
+    <span className="inline-flex items-center gap-2">
+      <span className="h-4 w-4 shrink-0 rounded-full border border-border" style={{ backgroundColor: value }} />
+      <span className="font-mono uppercase">{value}</span>
+    </span>
   );
 }
 
@@ -239,6 +250,36 @@ function AdminSchoolDetailPage() {
             </dl>
           </section>
 
+          <section className="rounded-lg border border-border bg-card p-4">
+            <h2 className="mb-1 text-sm font-semibold">Marca de la escuela</h2>
+            <p className="mb-3 text-xs text-muted-foreground">
+              Solo lectura: la escuela la cambia desde su panel. El subdominio se edita en «Editar».
+            </p>
+            <dl className="grid grid-cols-2 gap-4 lg:grid-cols-5">
+              <Field label="Logo">
+                {org.logo_url ? (
+                  <img
+                    src={org.logo_url}
+                    alt={`Logo de ${org.name}`}
+                    className="h-10 max-w-32 rounded border border-border bg-white object-contain p-1"
+                  />
+                ) : (
+                  "Sin logo"
+                )}
+              </Field>
+              <Field label="Nombre visible">{org.display_name || "El de la escuela"}</Field>
+              <Field label="Color principal">
+                <ColorValue value={org.primary_color} />
+              </Field>
+              <Field label="Color de acento">
+                <ColorValue value={org.accent_color} />
+              </Field>
+              <Field label="Subdominio">
+                {org.subdomain ? `${subdomainLabel(org.subdomain)}${SCHOOL_DOMAIN_SUFFIX}` : "Sin subdominio"}
+              </Field>
+            </dl>
+          </section>
+
           <section>
             <h2 className="mb-2 text-sm font-semibold">Contratos</h2>
             <DataTable
@@ -324,7 +365,7 @@ function AdminSchoolDetailPage() {
                   <td className="px-3 py-2">
                     <span className="break-all">{m.email ?? "—"}</span>
                     {m.pending_invite && (
-                      <span className="ml-2 inline-flex whitespace-nowrap rounded-full bg-warning-soft px-2 py-0.5 text-[11px] font-semibold text-accent-foreground">
+                      <span className="ml-2 inline-flex whitespace-nowrap rounded-full bg-warning-soft px-2 py-0.5 text-[11px] font-semibold text-accent-ink">
                         Invitación pendiente
                       </span>
                     )}

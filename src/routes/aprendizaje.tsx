@@ -111,7 +111,7 @@ function UnitRow({
           completed
             ? "border-transparent bg-primary text-primary-foreground"
             : isCurrent
-              ? "border-accent bg-warning-soft text-accent-foreground"
+              ? "border-accent bg-warning-soft text-accent-ink"
               : "border-border bg-card text-muted-foreground",
         )}
       >
@@ -198,7 +198,7 @@ function UnitRow({
               <Link
                 to="/practica"
                 search={{ modo: "unit_quiz", unidad: unit.id, repaso: "errores" }}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-accent bg-warning-soft px-3 py-2 text-sm font-semibold text-accent-foreground transition-colors hover:brightness-95"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-accent bg-warning-soft px-3 py-2 text-sm font-semibold text-accent-ink transition-colors hover:brightness-95"
               >
                 <RotateCcw className="h-4 w-4" /> Repasar mis errores de esta unidad
               </Link>
@@ -226,7 +226,7 @@ function UnitRow({
             )}
           </>
         ) : (
-          <p className="mt-4 flex items-start gap-2 rounded-lg bg-warning-soft p-3 text-xs leading-relaxed text-accent-foreground">
+          <p className="mt-4 flex items-start gap-2 rounded-lg bg-warning-soft p-3 text-xs leading-relaxed text-accent-ink">
             <Sparkles className="mt-0.5 h-4 w-4 shrink-0" />
             Unidad de orientación: no tiene tareas ECO asociadas, por lo que no se evalúa con
             preguntas. Léela antes de empezar el temario.

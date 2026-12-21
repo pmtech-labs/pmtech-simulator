@@ -16,7 +16,7 @@ export function ContractBanner({ expiresAt }: { expiresAt: string | null | undef
         "mb-4 flex items-start gap-2 rounded-lg border px-4 py-3 text-sm font-medium",
         expired
           ? "border-destructive/40 bg-destructive/10 text-destructive"
-          : "border-warning/50 bg-warning-soft text-accent-foreground",
+          : "border-warning/50 bg-warning-soft text-accent-ink",
       )}
     >
       <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />

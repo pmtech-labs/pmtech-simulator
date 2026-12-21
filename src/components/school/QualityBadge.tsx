@@ -2,7 +2,7 @@ import { cn } from "@/lib/utils";
 
 const QUALITY: Record<string, { label: string; className: string }> = {
   passed: { label: "Superada", className: "bg-success-soft text-success" },
-  flagged: { label: "Revisar con atención", className: "bg-warning-soft text-accent-foreground" },
+  flagged: { label: "Revisar con atención", className: "bg-warning-soft text-accent-ink" },
   failed: { label: "Bloqueada", className: "bg-destructive/10 text-destructive" },
   pending: { label: "En auditoría", className: "bg-muted text-muted-foreground" },
 };

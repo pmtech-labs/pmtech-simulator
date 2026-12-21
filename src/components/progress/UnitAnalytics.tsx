@@ -26,7 +26,7 @@ const ACTIVITY_LABELS: Record<Exclude<Activity, "both">, string> = {
 
 function accuracyTone(pct: number) {
   if (pct >= 75) return "text-success";
-  if (pct >= 60) return "text-accent-foreground";
+  if (pct >= 60) return "text-accent-ink";
   return "text-destructive";
 }
 

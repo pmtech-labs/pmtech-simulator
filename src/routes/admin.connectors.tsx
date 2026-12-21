@@ -121,7 +121,7 @@ function ConnectorsPage() {
                 </td>
                 <td className="px-3 py-2">
                   {c.is_default ? (
-                    <span className="inline-flex items-center gap-1 rounded-md bg-warning-soft px-2 py-0.5 text-xs font-semibold text-accent-foreground">
+                    <span className="inline-flex items-center gap-1 rounded-md bg-warning-soft px-2 py-0.5 text-xs font-semibold text-accent-ink">
                       <Star className="h-3 w-3 fill-current" /> Predeterminado
                     </span>
                   ) : (

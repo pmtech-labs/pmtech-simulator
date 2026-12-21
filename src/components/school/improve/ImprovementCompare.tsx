@@ -58,7 +58,7 @@ export function ImprovementCompare({
     <div className="space-y-4 text-sm">
       {proposedScenario && (
         <section className="space-y-1.5">
-          <div className="flex items-start gap-2 rounded-md border border-warning/40 bg-warning-soft px-3 py-2 text-xs text-accent-foreground">
+          <div className="flex items-start gap-2 rounded-md border border-warning/40 bg-warning-soft px-3 py-2 text-xs text-accent-ink">
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
             <p>
               Esta propuesta también cambia el <strong>escenario compartido del caso</strong>. Si la aceptas, el nuevo

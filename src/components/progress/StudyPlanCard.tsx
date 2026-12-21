@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 
 const PRIORITY_STYLES: Record<StudyPlanStep["priority"], string> = {
   alta: "border-destructive/40 bg-destructive/10 text-destructive",
-  media: "border-accent bg-warning-soft text-accent-foreground",
+  media: "border-accent bg-warning-soft text-accent-ink",
   baja: "border-border bg-secondary text-secondary-foreground",
 };
 

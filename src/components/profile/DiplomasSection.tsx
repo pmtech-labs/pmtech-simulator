@@ -47,7 +47,7 @@ export function DiplomasSection({ userName }: { userName?: string }) {
   return (
     <section className="rounded-2xl border border-border bg-card p-6">
       <div className="flex items-center gap-2">
-        <Award className="h-5 w-5 text-accent-foreground" />
+        <Award className="h-5 w-5 text-accent-ink" />
         <h2 className="font-display text-lg font-semibold">Mis diplomas</h2>
       </div>
 
@@ -84,7 +84,7 @@ export function DiplomasSection({ userName }: { userName?: string }) {
             >
               <p className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wide text-muted-foreground">
                 {isCapstone ? (
-                  <Trophy className="h-3.5 w-3.5 text-accent-foreground" />
+                  <Trophy className="h-3.5 w-3.5 text-accent-ink" />
                 ) : (
                   <Award className="h-3.5 w-3.5" />
                 )}

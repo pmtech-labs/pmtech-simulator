@@ -804,7 +804,7 @@ function PracticePage() {
               <button
                 onClick={() => void submitCurrent(true)}
                 disabled={!answer}
-                className="rounded-lg border border-accent bg-warning-soft px-3 py-2 text-sm font-semibold text-accent-foreground disabled:opacity-40"
+                className="rounded-lg border border-accent bg-warning-soft px-3 py-2 text-sm font-semibold text-accent-ink disabled:opacity-40"
               >
                 Comprobar
               </button>

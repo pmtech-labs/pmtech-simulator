@@ -167,7 +167,7 @@ export function SocialProof() {
     <section id="opiniones" className="border-y border-border bg-secondary/40">
       <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
         <div className="mx-auto max-w-2xl text-center">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold text-accent-foreground">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold text-accent-ink">
             <Star className="h-3.5 w-3.5 fill-accent text-accent" />
             +1000 profesionales certificados
           </span>

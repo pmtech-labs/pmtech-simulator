@@ -27,6 +27,9 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { BrandVertical } from "@/components/BrandLogo";
+import { SchoolAccessPage } from "@/components/branding/SchoolAccessPage";
+import { isSchoolHost } from "@/lib/branding";
+import { getCurrentHost } from "@/lib/requestHost";
 import { AuthNavStatus } from "@/components/AuthNavStatus";
 import { TryFreeButton } from "@/components/TryFreeButton";
 import { AboutUs } from "@/components/landing/AboutUs";
@@ -50,6 +53,16 @@ const SITE_URL = "https://toppmsimulator.glacimonto.com";
 const OG_IMAGE = `${SITE_URL}/og-image.jpg`;
 
 export const Route = createFileRoute("/")({
+  // En el subdominio de una escuela, la raíz es su página de acceso.
+  loader: () => {
+    let host = "";
+    try {
+      host = getCurrentHost();
+    } catch {
+      host = "";
+    }
+    return { schoolHost: isSchoolHost(host) ? host.toLowerCase().replace(/:\d+$/, "") : null };
+  },
   head: () => ({
     meta: [
       {
@@ -405,7 +418,7 @@ function ProblemSolution() {
             <Reveal delay={120}>
               <div className="relative h-full overflow-hidden rounded-2xl border border-accent/40 bg-card p-6 shadow-panel">
                 <div className="pointer-events-none absolute -right-16 -top-16 h-40 w-40 rounded-full bg-accent/15 blur-2xl" />
-                <p className="text-xs font-semibold uppercase tracking-wide text-accent-foreground">
+                <p className="text-xs font-semibold uppercase tracking-wide text-accent-ink">
                   La solución
                 </p>
                 <h3 className="mt-2 text-lg font-semibold">
@@ -480,7 +493,7 @@ function Features() {
             <ul className="mt-8 grid gap-x-8 gap-y-3 rounded-2xl border border-dashed border-border p-6 sm:grid-cols-3">
               {rest.map((f) => (
                 <li key={f.title} className="flex items-start gap-2.5">
-                  <f.icon className="mt-0.5 h-4 w-4 shrink-0 text-accent-foreground" />
+                  <f.icon className="mt-0.5 h-4 w-4 shrink-0 text-accent-ink" />
                   <span className="text-sm font-medium leading-snug">{f.title}</span>
                 </li>
               ))}
@@ -581,7 +594,7 @@ function Pricing() {
             </ul>
             <TryFreeButton
               size="lg"
-              className="mt-auto w-full rounded-lg border border-border bg-secondary text-accent-foreground transition-colors hover:bg-secondary/70"
+              className="mt-auto w-full rounded-lg border border-border bg-secondary text-accent-ink transition-colors hover:bg-secondary/70"
             />
           </div>
         </Reveal>
@@ -724,7 +737,7 @@ function FAQ() {
               <Link
                 to="/faq"
                 hash={item.id}
-                className="inline-flex items-center gap-1 text-xs font-semibold text-accent-foreground underline-offset-4 hover:underline"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-accent-ink underline-offset-4 hover:underline"
               >
                 Ver todas <ArrowRight className="h-3.5 w-3.5" />
               </Link>
@@ -863,7 +876,7 @@ function Training() {
                 className="h-56 w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105 sm:h-64"
               />
             </figure>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold text-accent-foreground">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold text-accent-ink">
               <GraduationCap className="h-3.5 w-3.5 text-accent" />
               Formación PMP® · 35 horas
             </span>
@@ -907,7 +920,7 @@ function Training() {
               <Link
                 to="/partners"
                 hash="contacto"
-                className="text-sm font-semibold text-accent-foreground underline-offset-4 hover:underline"
+                className="text-sm font-semibold text-accent-ink underline-offset-4 hover:underline"
               >
                 Solicitar propuesta para mi centro
               </Link>
@@ -1036,6 +1049,8 @@ function Newsletter() {
 }
 
 function LandingPage() {
+  const { schoolHost } = Route.useLoaderData();
+  if (schoolHost) return <SchoolAccessPage lookup={{ host: schoolHost }} />;
   return (
     <div className="min-h-screen bg-background">
       <LandingHeader onHome />

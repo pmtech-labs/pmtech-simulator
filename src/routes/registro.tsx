@@ -218,7 +218,7 @@ function RegistroPage() {
                 </div>
 
                 {warning && (
-                  <p className="rounded-lg border border-accent/40 bg-warning-soft p-2.5 text-xs text-accent-foreground">
+                  <p className="rounded-lg border border-accent/40 bg-warning-soft p-2.5 text-xs text-accent-ink">
                     {warning}
                   </p>
                 )}

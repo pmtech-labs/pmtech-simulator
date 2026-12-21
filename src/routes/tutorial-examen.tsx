@@ -70,7 +70,7 @@ function ExamTutorialPage() {
           </p>
         </section>
 
-        <p className="flex items-start gap-2 rounded-2xl border border-accent bg-warning-soft p-4 text-xs leading-relaxed text-accent-foreground">
+        <p className="flex items-start gap-2 rounded-2xl border border-accent bg-warning-soft p-4 text-xs leading-relaxed text-accent-ink">
           <Info className="mt-0.5 h-4 w-4 shrink-0" />
           Ten en cuenta: PMI® no publica una nota de corte oficial para el examen real — usa bandas
           de desempeño por dominio, no un porcentaje público. Tu resultado aquí es una estimación

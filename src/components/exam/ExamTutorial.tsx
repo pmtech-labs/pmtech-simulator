@@ -141,11 +141,11 @@ function SectionsDemo() {
       <span className={cn(cell, "border-border bg-secondary text-secondary-foreground")}>
         <Lock className="h-3.5 w-3.5" /> Sección 1
       </span>
-      <span className={cn(cell, "border-border bg-warning-soft text-accent-foreground")}>
+      <span className={cn(cell, "border-border bg-warning-soft text-accent-ink")}>
         <Coffee className="h-3.5 w-3.5" /> Descanso 10 min
       </span>
       <span className={cn(cell, "border-primary bg-card")}>Sección 2</span>
-      <span className={cn(cell, "border-border bg-warning-soft text-accent-foreground")}>
+      <span className={cn(cell, "border-border bg-warning-soft text-accent-ink")}>
         <Coffee className="h-3.5 w-3.5" /> Descanso 10 min
       </span>
       <span className={cn(cell, "border-border bg-card")}>Sección 3</span>

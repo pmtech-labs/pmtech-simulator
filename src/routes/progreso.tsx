@@ -76,17 +76,17 @@ function ProgressPage() {
       <div className="mx-auto max-w-5xl space-y-6">
         <section className="rounded-2xl border border-accent bg-warning-soft p-5">
           <div className="flex items-start gap-3">
-            <Sparkles className="mt-0.5 h-5 w-5 shrink-0 text-accent-foreground" />
+            <Sparkles className="mt-0.5 h-5 w-5 shrink-0 text-accent-ink" />
             <div className="min-w-0 flex-1">
-              <h2 className="text-sm font-semibold text-accent-foreground">Próxima sesión recomendada</h2>
+              <h2 className="text-sm font-semibold text-accent-ink">Próxima sesión recomendada</h2>
               {!recommended ? (
-                <p className="mt-1 text-sm leading-relaxed text-accent-foreground/90">
+                <p className="mt-1 text-sm leading-relaxed text-accent-ink/90">
                   Completa una práctica parcial o un simulacro para que podamos recomendarte la
                   próxima sesión con tus datos reales.
                 </p>
               ) : (
                 <>
-                  <p className="mt-1 text-sm leading-relaxed text-accent-foreground/90">
+                  <p className="mt-1 text-sm leading-relaxed text-accent-ink/90">
                     Practica {recommended.questionCount} preguntas repartidas en{" "}
                     {recommended.tasks.length} tareas priorizadas por recencia, fallos recientes y
                     tendencia semanal. Duración estimada: {recommended.estimatedMinutes} minutos.
@@ -98,11 +98,11 @@ function ProgressPage() {
                         className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-accent/40 bg-card/60 px-3 py-2"
                       >
                         <div className="min-w-0 flex-1">
-                          <p className="text-sm font-medium text-accent-foreground">
-                            <span className="num mr-2 text-accent-foreground/70">{t.code}</span>
+                          <p className="text-sm font-medium text-accent-ink">
+                            <span className="num mr-2 text-accent-ink/70">{t.code}</span>
                             {t.title}
                           </p>
-                          <p className="mt-0.5 text-xs leading-snug text-accent-foreground/75">
+                          <p className="mt-0.5 text-xs leading-snug text-accent-ink/75">
                             {t.reasons.join(" · ")}
                           </p>
                         </div>

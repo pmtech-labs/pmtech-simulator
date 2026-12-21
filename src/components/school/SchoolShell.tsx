@@ -1,5 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { ArrowLeft, ClipboardCheck, LayoutDashboard, LogOut, Sparkles, Upload, Users } from "lucide-react";
+import { ArrowLeft, ClipboardCheck, LayoutDashboard, LogOut, Palette, Sparkles, Upload, Users } from "lucide-react";
 import type { ReactNode } from "react";
 
 import {
@@ -9,7 +9,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { PoweredBy } from "@/components/branding/PoweredBy";
+import { SchoolBrand } from "@/components/branding/SchoolBrand";
 import { ContractBanner } from "@/components/school/ContractBanner";
+import { useBranding } from "@/hooks/useBranding";
 import { useSchool } from "@/hooks/useSchool";
 import { canAccessSection, type SchoolSection } from "@/lib/schoolAccess";
 import { schoolRoleLabel } from "@/lib/schoolFormat";
@@ -22,6 +25,7 @@ const SCHOOL_NAV = [
   { to: "/escuela/revision", section: "revision", label: "Revisión", icon: ClipboardCheck },
   { to: "/escuela/importar", section: "importar", label: "Importar banco", icon: Upload },
   { to: "/escuela/alumnos", section: "alumnos", label: "Alumnos y equipo", icon: Users },
+  { to: "/escuela/marca", section: "marca", label: "Marca", icon: Palette },
 ] as const satisfies readonly { to: string; section: SchoolSection; label: string; icon: unknown }[];
 
 /** Marco común del Panel de escuela: navegación por rol y selector de escuela. */
@@ -38,6 +42,9 @@ export function SchoolShell({
 }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const { memberships, current, setOrgId } = useSchool();
+  const { branding } = useBranding();
+  // La marca solo se muestra si es la de la escuela activa en el panel.
+  const brand = branding && (!branding.org_id || branding.org_id === current.org_id) ? branding : null;
   const schoolName = current.organization?.name ?? "Escuela";
   const items = SCHOOL_NAV.filter((item) => canAccessSection(current.role, item.section));
 
@@ -45,6 +52,7 @@ export function SchoolShell({
     <div className="min-h-screen bg-muted/40 text-foreground lg:flex">
       <aside className="border-b border-border bg-sidebar lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-60 lg:shrink-0 lg:flex-col lg:border-b-0 lg:border-r">
         <div className="px-4 py-4">
+          {brand?.logo_url && <SchoolBrand branding={brand} onDark className="mb-3 h-9" />}
           <p className="text-[11px] font-semibold uppercase tracking-wide text-sidebar-foreground/60">
             Panel de escuela
           </p>
@@ -97,6 +105,7 @@ export function SchoolShell({
           >
             <ArrowLeft className="h-4 w-4" /> Volver al simulador
           </Link>
+          <PoweredBy className="mt-2 px-3 text-sidebar-foreground/60" />
         </div>
       </aside>
 
@@ -126,6 +135,9 @@ export function SchoolShell({
           <ContractBanner expiresAt={current.organization?.license_expires_at} />
           {children}
         </main>
+        <footer className="px-4 pb-5 sm:px-6 lg:hidden">
+          <PoweredBy />
+        </footer>
       </div>
     </div>
   );
