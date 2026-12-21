@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQueries, useQuery } from "@tanstack/react-query";
 import { AlertCircle } from "lucide-react";
 
+import { SCHOOL_CARD } from "@/components/school/SchoolCard";
 import { SchoolShell } from "@/components/school/SchoolShell";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -34,7 +35,7 @@ const STATUSES = ["draft", "published", "rejected", "retired"] as const;
 
 function StatCard({ label, value, hint, loading }: { label: string; value: string; hint?: string; loading: boolean }) {
   return (
-    <div className="rounded-lg border border-border bg-card p-4">
+    <div className={SCHOOL_CARD}>
       <p className="text-xs font-medium text-muted-foreground">{label}</p>
       {loading ? (
         <Skeleton className="mt-2 h-7 w-24" />
@@ -95,7 +96,7 @@ function SchoolSummaryPage() {
         )}
 
         <div className="grid gap-3 sm:grid-cols-2">
-          <div className="rounded-lg border border-border bg-card p-4">
+          <div className={SCHOOL_CARD}>
             <p className="text-xs font-medium text-muted-foreground">Tramo contratado</p>
             {planCode && plan.isPending ? (
               <Skeleton className="mt-2 h-7 w-40" />
@@ -103,7 +104,7 @@ function SchoolSummaryPage() {
               <p className="mt-1 text-lg font-semibold">{plan.data ?? planCode ?? "—"}</p>
             )}
           </div>
-          <div className="rounded-lg border border-border bg-card p-4">
+          <div className={SCHOOL_CARD}>
             <p className="text-xs font-medium text-muted-foreground">Periodo de contrato</p>
             <p className="mt-1 text-lg font-semibold tabular-nums">
               {formatDayMonthYear(starts)} → {formatDayMonthYear(expires)}

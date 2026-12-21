@@ -8,7 +8,10 @@ import { ImportHistory } from "@/components/school/import/ImportHistory";
 import { ImportPreview } from "@/components/school/import/ImportPreview";
 import { ImportReportTables } from "@/components/school/import/ImportReportTables";
 import { ImportResult } from "@/components/school/import/ImportResult";
+import { SCHOOL_CARD } from "@/components/school/SchoolCard";
+import { SchoolEmptyState } from "@/components/school/SchoolEmptyState";
 import { SchoolShell } from "@/components/school/SchoolShell";
+import { cn } from "@/lib/utils";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
@@ -94,7 +97,7 @@ function SchoolImportPage() {
   return (
     <SchoolShell title="Importar banco" description="Trae el banco de preguntas de tu escuela">
       <div className="space-y-6">
-        <section className="rounded-lg border border-border bg-card p-4 text-sm">
+        <section className={cn(SCHOOL_CARD, "text-sm")}>
           <h2 className="text-sm font-semibold">Trae tu propio banco de preguntas</h2>
           <p className="mt-1 text-muted-foreground">
             Sube tus preguntas en Excel o CSV. Las clasificamos en el ECO 2026, pasan la auditoría de calidad automática
@@ -129,7 +132,7 @@ function SchoolImportPage() {
           />
         ) : (
           <>
-            <section className="space-y-2">
+            <section className={cn(SCHOOL_CARD, "space-y-2")}>
               <h2 className="text-sm font-semibold">1. Descarga la plantilla</h2>
               <p className="text-sm text-muted-foreground">
                 Columnas: enunciado, escenario (opcional), opcion_a a opcion_d, opcion_e y opcion_f (opcionales),
@@ -146,7 +149,7 @@ function SchoolImportPage() {
               </div>
             </section>
 
-            <section className="space-y-2">
+            <section className={cn(SCHOOL_CARD, "space-y-2")}>
               <h2 className="text-sm font-semibold">2. Sube tu fichero</h2>
               <input
                 ref={fileInput}
@@ -188,12 +191,15 @@ function SchoolImportPage() {
                 </Alert>
               )}
               {parsed && parsed.missingColumns.length === 0 && rows.length === 0 && (
-                <p className="text-sm text-muted-foreground">El fichero no tiene ninguna fila con preguntas.</p>
+                <SchoolEmptyState
+                  title="El fichero no tiene ninguna fila con preguntas"
+                  hint="Comprueba que las preguntas empiezan en la segunda fila, debajo de los encabezados."
+                />
               )}
             </section>
 
             {rows.length > 0 && (
-              <section className="space-y-3">
+              <section className={cn(SCHOOL_CARD, "space-y-3")}>
                 <h2 className="text-sm font-semibold">3. Vista previa</h2>
                 <p className="text-sm">
                   <span className="font-semibold text-success tabular-nums">{validItems.length}</span>{" "}
@@ -225,7 +231,7 @@ function SchoolImportPage() {
                 )}
 
                 {state.status !== "idle" && (
-                  <div className="space-y-3 rounded-lg border border-border bg-card p-4">
+                  <div className="space-y-3 rounded-lg border border-border bg-muted/40 p-4">
                     <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
                       <span className="font-medium" role="status">
                         {working
@@ -275,7 +281,11 @@ function SchoolImportPage() {
           {imports.isPending ? (
             <Skeleton className="h-24 w-full" />
           ) : imports.error ? (
-            <p className="text-sm text-muted-foreground">No se ha podido cargar el historial.</p>
+            <Alert variant="destructive">
+              <AlertCircle className="h-4 w-4" />
+              <AlertTitle>No se ha podido cargar el historial</AlertTitle>
+              <AlertDescription>{schoolErrorMessage(imports.error)}</AlertDescription>
+            </Alert>
           ) : (
             <ImportHistory imports={imports.data.imports} />
           )}

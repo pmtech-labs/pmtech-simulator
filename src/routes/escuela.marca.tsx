@@ -4,6 +4,7 @@ import { AlertCircle, AlertTriangle, Loader2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
+import { SCHOOL_CARD } from "@/components/school/SchoolCard";
 import { AccessLinks } from "@/components/school/branding/AccessLinks";
 import { BrandPreview } from "@/components/school/branding/BrandPreview";
 import { ColorField } from "@/components/school/branding/ColorField";
@@ -25,6 +26,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useSchool } from "@/hooks/useSchool";
+import { cn } from "@/lib/utils";
 import { DISPLAY_NAME_MAX, hasAaWithWhite, normalizeHex } from "@/lib/branding";
 import {
   brandingSuggestion,
@@ -67,7 +69,7 @@ function SchoolBrandPage() {
   return (
     <SchoolShell title="Marca" description="Logo, nombre y colores con los que tus alumnos ven el simulador">
       {branding.isPending ? (
-        <div className="grid gap-5 lg:grid-cols-2">
+        <div className="grid gap-6 lg:grid-cols-2">
           <Skeleton className="h-96 w-full" />
           <Skeleton className="h-96 w-full" />
         </div>
@@ -175,10 +177,10 @@ function BrandEditor({
   const errorMessage = validation ?? (save.error ? schoolErrorMessage(save.error) : null);
 
   return (
-    <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:items-start">
-      <div className="space-y-5">
+    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:items-start">
+      <div className="space-y-6">
         <form
-          className="space-y-5 rounded-lg border border-border bg-card p-4"
+          className={cn("space-y-5", SCHOOL_CARD)}
           onSubmit={(e) => {
             e.preventDefault();
             if (!busy) submit();
@@ -236,7 +238,10 @@ function BrandEditor({
           )}
 
           {errorMessage && (
-            <div role="alert" className="rounded-md border border-destructive/40 bg-danger-soft px-3 py-2 text-sm text-destructive">
+            <Alert variant="destructive">
+              <AlertCircle className="h-4 w-4" />
+              <AlertTitle>No se ha podido guardar</AlertTitle>
+              <AlertDescription>
               <p>{errorMessage}</p>
               {suggestion && !validation && (
                 <Button
@@ -253,7 +258,8 @@ function BrandEditor({
                   Usar color sugerido ({suggestion.toUpperCase()})
                 </Button>
               )}
-            </div>
+              </AlertDescription>
+            </Alert>
           )}
 
           <div className="flex flex-wrap gap-2 border-t border-border pt-4">

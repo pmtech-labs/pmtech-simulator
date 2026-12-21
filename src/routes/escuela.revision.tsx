@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { AlertCircle, Loader2, Pencil, Wand2, X } from "lucide-react";
+import { AlertCircle, ClipboardCheck, Loader2, Pencil, Wand2, X } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -10,6 +10,7 @@ import { QuestionEditDialog } from "@/components/school/improve/QuestionEditDial
 import { QualityBadge } from "@/components/school/QualityBadge";
 import { hasPendingImprovement, QuestionTags } from "@/components/school/QuestionTags";
 import { SchoolQuestionDialog } from "@/components/school/SchoolQuestionDialog";
+import { SchoolEmptyState } from "@/components/school/SchoolEmptyState";
 import { SchoolShell } from "@/components/school/SchoolShell";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -222,7 +223,7 @@ function SchoolReviewPage() {
 
   return (
     <SchoolShell title="Revisión" description="Revisa las preguntas antes de publicarlas a tus alumnos">
-      <div className="space-y-4">
+      <div className="space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Tabs
             value={tab}
@@ -354,8 +355,14 @@ function SchoolReviewPage() {
           </Alert>
         ) : (
           <>
+            {rows.length === 0 ? (
+              <SchoolEmptyState
+                icon={ClipboardCheck}
+                title="No hay preguntas en esta vista"
+                hint="Prueba con otro filtro, genera un lote nuevo o importa tu banco de preguntas."
+              />
+            ) : (
             <DataTable
-              empty={rows.length === 0}
               head={
                 <tr>
                   <th className="px-3 py-2">N.º</th>
@@ -436,6 +443,7 @@ function SchoolReviewPage() {
                 </tr>
               ))}
             </DataTable>
+            )}
             <Pager
               page={page}
               pageSize={SCHOOL_PAGE_SIZE}

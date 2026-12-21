@@ -44,7 +44,7 @@ const GROUPS: NavGroup[] = [
   {
     label: "Empresas",
     items: [
-      { label: "Partners y centros", to: "/partners", description: "Licencias por volumen" },
+      { label: "Partners y centros", to: "/partners", description: "Contrato anual por plazas" },
       { label: "Formación en abierto", hash: "formacion", description: "Cursos con instructor" },
     ],
   },

@@ -5,7 +5,10 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 import { DataTable } from "@/components/admin/AdminShell";
+import { SCHOOL_CARD } from "@/components/school/SchoolCard";
+import { SchoolEmptyState } from "@/components/school/SchoolEmptyState";
 import { SchoolShell } from "@/components/school/SchoolShell";
+import { cn } from "@/lib/utils";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -109,7 +112,7 @@ function SchoolGeneratePage() {
     <SchoolShell title="Generar preguntas" description="Crea lotes de preguntas para tu escuela">
       <div className="space-y-6">
         <form
-          className="space-y-5 rounded-lg border border-border bg-card p-4 sm:p-5"
+          className={cn("space-y-5", SCHOOL_CARD)}
           onSubmit={(e) => {
             e.preventDefault();
             if (canSubmit) create.mutate();
@@ -300,8 +303,14 @@ function SchoolGeneratePage() {
               <AlertDescription>{schoolErrorMessage(jobs.error)}</AlertDescription>
             </Alert>
           ) : (
+            jobs.data.jobs.length === 0 ? (
+              <SchoolEmptyState
+                icon={Sparkles}
+                title="Todavía no has generado ningún lote"
+                hint="Elige las tareas del ECO y crea tu primer lote de preguntas."
+              />
+            ) : (
             <DataTable
-              empty={jobs.data.jobs.length === 0}
               head={
                 <tr>
                   <th className="px-3 py-2">Fecha</th>
@@ -333,6 +342,7 @@ function SchoolGeneratePage() {
                 </tr>
               ))}
             </DataTable>
+            )
           )}
         </section>
       </div>

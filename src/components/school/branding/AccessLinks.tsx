@@ -2,7 +2,9 @@ import { Check, Copy } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { SCHOOL_CARD } from "@/components/school/SchoolCard";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import type { SchoolBrandingSettings } from "@/services/schoolService";
 
 function CopyRow({ label, url }: { label: string; url: string }) {
@@ -33,7 +35,7 @@ function CopyRow({ label, url }: { label: string; url: string }) {
 /** Direcciones por las que entran los alumnos de la escuela. */
 export function AccessLinks({ branding }: { branding: SchoolBrandingSettings }) {
   return (
-    <section className="space-y-3 rounded-lg border border-border bg-card p-4">
+    <section className={cn("space-y-3", SCHOOL_CARD)}>
       <div>
         <h2 className="text-sm font-semibold">Acceso de tus alumnos</h2>
         <p className="text-xs text-muted-foreground">

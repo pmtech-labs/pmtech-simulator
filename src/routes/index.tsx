@@ -9,6 +9,7 @@ import {
   GraduationCap,
   Handshake,
   ListChecks,
+  Palette,
   Puzzle,
   Rocket,
   ShieldCheck,
@@ -167,7 +168,7 @@ export const Route = createFileRoute("/")({
 const STATS = [
   { value: "+10", label: "años preparando el examen PMP®" },
   { value: "+1000", label: "profesionales certificados" },
-  { value: "+3500", label: "preguntas en el banco" },
+  { value: "550+", label: "preguntas originales en el banco" },
 ];
 
 const FEATURES = [
@@ -228,31 +229,11 @@ const FEATURES = [
 ];
 
 
-const PARTNER_BENEFITS = [
-  {
-    icon: BarChart3,
-    title: "Panel de progreso de tus alumnos",
-    description:
-      "Ves en qué dominios y tareas ECO falla cada grupo para ajustar tus sesiones con datos, no con intuición.",
-  },
-  {
-    icon: Users,
-    title: "Licencias por volumen desde 5 plazas",
-    description:
-      "Desde pequeños grupos hasta convocatorias de cientos de alumnos, con descuento progresivo y facturación única.",
-  },
-  {
-    icon: Rocket,
-    title: "Simulador nativo ECO 2026 / PMBOK® 8",
-    description:
-      "No es un banco antiguo remapeado: tus alumnos practican exactamente lo que se les va a preguntar desde julio de 2026.",
-  },
-  {
-    icon: Handshake,
-    title: "Soporte y alta en el mismo día",
-    description:
-      "Nosotros mantenemos el contenido y atendemos al alumno. Tú solo repartes las plazas y sigues el avance.",
-  },
+const ACADEMY_POINTS = [
+  { icon: Users, text: "Panel propio para dar de alta alumnos y seguir su progreso." },
+  { icon: Sparkles, text: "Genera preguntas con nuestra IA o importa tu propio banco." },
+  { icon: ShieldCheck, text: "Revisión y auditoría de calidad antes de publicar." },
+  { icon: Palette, text: "Tu marca: logo y colores, y subdominio propio en el tramo Pro." },
 ];
 
 const STEPS = [
@@ -958,30 +939,46 @@ function PartnersBenefits() {
           <div className="mx-auto max-w-2xl text-center">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-primary-foreground/20 bg-primary-foreground/10 px-3 py-1 text-xs font-medium text-primary-foreground">
               <Building2 className="h-3.5 w-3.5" />
-              Centros de formación y empresas
+              Para academias
             </span>
             <h2 className="mt-4 font-display text-3xl font-bold tracking-tight text-primary-foreground sm:text-4xl">
-              ¿Formas equipos o alumnos para el PMP®?
+              ¿Eres una academia o centro de formación?
             </h2>
             <p className="mt-3 text-primary-foreground/80">
-              Licencias por volumen, panel de seguimiento y el único simulador en español nativo ECO 2026 / PMBOK® 8.
+              Contrato anual por plazas de alumno, con más de 550 preguntas originales alineadas con el ECO 2026 y la
+              guía PMBOK® 8.
             </p>
           </div>
         </Reveal>
 
-        <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {PARTNER_BENEFITS.map((b, i) => (
-            <Reveal key={b.title} delay={i * 90}>
-              <div className="group h-full rounded-2xl border border-primary-foreground/10 bg-primary-foreground/[0.07] p-6 backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:border-accent/40 hover:bg-primary-foreground/10 hover:shadow-[0_12px_40px_-12px_oklch(0.2_0.04_260/0.35)]">
-                <div className="grid h-11 w-11 place-items-center rounded-xl bg-primary-foreground/15 transition-colors duration-300 group-hover:bg-accent/20">
-                  <b.icon className="h-5 w-5 text-primary-foreground transition-transform duration-300 group-hover:scale-110" />
+        <ul className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {ACADEMY_POINTS.map((point, i) => (
+            <li key={point.text}>
+              <Reveal delay={i * 90}>
+                <div className="h-full rounded-2xl border border-primary-foreground/10 bg-primary-foreground/[0.07] p-6">
+                  <div className="grid h-11 w-11 place-items-center rounded-xl bg-primary-foreground/15">
+                    <point.icon className="h-5 w-5 text-primary-foreground" aria-hidden />
+                  </div>
+                  <p className="mt-4 text-sm font-medium leading-relaxed text-primary-foreground">{point.text}</p>
                 </div>
-                <h3 className="mt-4 text-base font-semibold text-primary-foreground">{b.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-primary-foreground/75">{b.description}</p>
-              </div>
-            </Reveal>
+              </Reveal>
+            </li>
           ))}
-        </div>
+        </ul>
+
+        <Reveal delay={300}>
+          <div className="mt-10 flex flex-col items-center gap-4 text-center">
+            <p className="font-display text-xl font-semibold text-primary-foreground">
+              Desde 38 € por alumno y año
+            </p>
+            <Link
+              to="/partners"
+              className="inline-flex items-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-accent-foreground transition-colors hover:bg-accent/90"
+            >
+              Ver tarifas para academias <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
+        </Reveal>
 
         <Reveal delay={360}>
           <div className="mt-12 grid items-center gap-8 rounded-2xl border border-primary-foreground/10 bg-primary-foreground/[0.05] p-6 sm:p-8 md:grid-cols-[1fr_auto]">
@@ -1003,12 +1000,6 @@ function PartnersBenefits() {
               </div>
             </div>
             <div className="flex flex-col items-start gap-3 sm:flex-row md:items-center">
-              <Link
-                to="/partners"
-                className="inline-flex items-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-accent-foreground transition-colors hover:bg-accent/90"
-              >
-                Ver programa de partners <ArrowRight className="h-4 w-4" />
-              </Link>
               <Link
                 to="/partners"
                 hash="contacto"

@@ -145,6 +145,10 @@ const FAQ_PARTNERS = [
     a: "Sí. Generas preguntas con nuestra IA dentro de la cuota de tu tramo. Cada una pasa una auditoría de calidad automática y tu equipo decide cuáles publicar. Solo las ven tus alumnos.",
   },
   {
+    q: "¿Puedo usarlo con la marca de mi academia?",
+    a: "Sí. Subes tu logo y eliges tus colores desde el Panel de escuela, y tus alumnos entran por una página de acceso propia con tu marca. En el tramo Pro puedes tener además un subdominio propio.",
+  },
+  {
     q: "¿Qué pasa si cambia el estándar del PMI®?",
     a: "Las actualizaciones de contenido están incluidas en el contrato: mantenemos el banco alineado al ECO vigente.",
   },
@@ -353,7 +357,8 @@ function PartnersPage() {
                 "Panel de escuela: alta de alumnos y revisores, seguimiento y gestión de plazas.",
                 "Generación de preguntas propias con IA, con la cuota mensual del tramo.",
                 "Auditoría de calidad automática de cada pregunta y revisión por tu equipo antes de publicarla.",
-                "Banco común de más de 580 preguntas revisadas, alineado con el ECO 2026 y la guía PMBOK® 8.",
+                "Banco común de más de 550 preguntas originales alineadas con el ECO 2026 y la guía PMBOK® 8.",
+                "Tu marca: logo, colores y página de acceso propia para tus alumnos (subdominio propio en el tramo Pro).",
                 "Actualizaciones de contenido incluidas.",
               ].map((f) => (
                 <li key={f} className="flex items-start gap-2">

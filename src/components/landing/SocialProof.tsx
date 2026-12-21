@@ -101,8 +101,8 @@ const ADVANTAGES = [
   },
   {
     icon: Database,
-    value: "+3500",
-    label: "preguntas en el banco",
+    value: "550+",
+    label: "preguntas originales en el banco",
   },
   {
     icon: Target,

@@ -1,4 +1,7 @@
 import { Link } from "@tanstack/react-router";
+import { Upload } from "lucide-react";
+
+import { SchoolEmptyState } from "@/components/school/SchoolEmptyState";
 
 import { formatDayMonthYear } from "@/lib/schoolContract";
 import type { SchoolImportSummary } from "@/services/schoolService";
@@ -23,7 +26,13 @@ export function importStatusLabel(status: string | null): string {
 /** Historial de importaciones de la escuela, con enlace a su resultado. */
 export function ImportHistory({ imports }: { imports: SchoolImportSummary[] }) {
   if (imports.length === 0) {
-    return <p className="text-sm text-muted-foreground">Todavía no has importado ningún fichero.</p>;
+    return (
+      <SchoolEmptyState
+        icon={Upload}
+        title="Todavía no has importado ningún fichero"
+        hint="Descarga la plantilla, rellénala y súbela para traer tu banco."
+      />
+    );
   }
   return (
     <div className="overflow-x-auto rounded-lg border border-border bg-card">

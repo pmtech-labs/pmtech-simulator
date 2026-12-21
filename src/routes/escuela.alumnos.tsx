@@ -1,10 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { AlertCircle, Copy, Loader2, UserPlus } from "lucide-react";
+import { AlertCircle, Copy, Loader2, UserPlus, Users } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
 import { DataTable } from "@/components/admin/AdminShell";
+import { SCHOOL_CARD } from "@/components/school/SchoolCard";
+import { SchoolEmptyState } from "@/components/school/SchoolEmptyState";
 import { SchoolShell } from "@/components/school/SchoolShell";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import {
@@ -138,8 +140,8 @@ function SchoolMembersPage() {
         </Button>
       }
     >
-      <div className="space-y-4">
-        <div className="rounded-lg border border-border bg-card p-4">
+      <div className="space-y-6">
+        <div className={SCHOOL_CARD}>
           {overview.isPending ? (
             <Skeleton className="h-5 w-72 max-w-full" />
           ) : (
@@ -166,8 +168,14 @@ function SchoolMembersPage() {
             </AlertDescription>
           </Alert>
         ) : (
+          members.length === 0 ? (
+            <SchoolEmptyState
+              icon={Users}
+              title="Todavía no hay alumnos ni revisores"
+              hint="Da de alta a tu primer alumno con el botón de arriba."
+            />
+          ) : (
           <DataTable
-            empty={members.length === 0}
             head={
               <tr>
                 <th className="px-3 py-2">Correo</th>
@@ -201,6 +209,7 @@ function SchoolMembersPage() {
               </tr>
             ))}
           </DataTable>
+          )
         )}
       </div>
 

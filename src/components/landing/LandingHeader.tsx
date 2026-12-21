@@ -18,9 +18,9 @@ export function LandingHeader({ onHome = false }: { onHome?: boolean }) {
   const { branding } = useBranding();
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-card/90 backdrop-blur">
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-6 px-4 py-3 sm:px-8 lg:px-10">
-        <Link to="/" className="flex shrink-0 items-center lg:mr-4" aria-label={`${branding ? brandName(branding) : PLATFORM_NAME}, inicio`}>
-          <BrandHorizontal className="h-10 w-auto sm:h-11" />
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:gap-6 sm:px-8 lg:px-10">
+        <Link to="/" className="flex min-w-0 items-center rounded-md outline-hidden focus-visible:ring-2 focus-visible:ring-ring lg:mr-4" aria-label={`${branding ? brandName(branding) : PLATFORM_NAME}, inicio`}>
+          <BrandHorizontal className="h-8 w-auto sm:h-11" />
         </Link>
 
 
@@ -33,12 +33,13 @@ export function LandingHeader({ onHome = false }: { onHome?: boolean }) {
           </div>
         </div>
 
-        <div className="flex items-center gap-3 xl:hidden">
-          <TryFreeButton />
+        <div className="flex shrink-0 items-center gap-2 sm:gap-3 xl:hidden">
+          <TryFreeButton showIcon={false} />
           <button
-            className="grid h-9 w-9 place-items-center rounded-lg border border-border"
+            className="grid h-10 w-10 shrink-0 place-items-center rounded-lg border border-border outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
             onClick={() => setOpen((v) => !v)}
-            aria-label="Abrir menú"
+            aria-label={open ? "Cerrar menú" : "Abrir menú"}
+            aria-expanded={open}
           >
             {open ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
           </button>
