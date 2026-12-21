@@ -1090,6 +1090,7 @@ export type Database = {
           seats_limit: number
           slug: string
           status: string
+          subdomain: string | null
           updated_at: string
         }
         ComputedFields: never
@@ -1109,6 +1110,7 @@ export type Database = {
           seats_limit?: number
           slug: string
           status?: string
+          subdomain?: string | null
           updated_at?: string
         }
         Update: {
@@ -1127,6 +1129,7 @@ export type Database = {
           seats_limit?: number
           slug?: string
           status?: string
+          subdomain?: string | null
           updated_at?: string
         }
         Relationships: [
@@ -1844,6 +1847,7 @@ export type Database = {
       }
       school_plans: {
         Row: {
+          allows_subdomain: boolean
           code: string
           created_at: string
           currency: string
@@ -1859,6 +1863,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          allows_subdomain?: boolean
           code: string
           created_at?: string
           currency?: string
@@ -1873,6 +1878,7 @@ export type Database = {
           students_per_year?: number | null
         }
         Update: {
+          allows_subdomain?: boolean
           code?: string
           created_at?: string
           currency?: string
@@ -2296,6 +2302,7 @@ export type Database = {
         Args: { p_org: string; p_user: string }
         Returns: boolean
       }
+      my_school_branding: { Args: Record<PropertyKey, never>; Returns: Json }
       notifications_secret_matches: {
         Args: { p_secret: string }
         Returns: boolean
@@ -2375,6 +2382,10 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      public_school_branding: {
+        Args: { p_host?: string; p_slug?: string }
+        Returns: Json
       }
       record_error_type: {
         Args: {
